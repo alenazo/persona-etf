@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>try{var __m=localStorage.getItem("ich-etf-theme");if(__m==="light"||__m==="dark")document.documentElement.setAttribute("data-mode",__m);else if(__m!=="system")document.documentElement.setAttribute("data-mode","dark")}catch(e){document.documentElement.setAttribute("data-mode","dark")}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mein Ich-ETF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ich-ETF">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Idee: Broker-App in Schwarz, ein grüner Akzent, weiße Primärbuttons, Inhalte als Tabs in einer schmalen Spalte */
+:root{--bg:#fff;--s1:#f4f4f6;--s2:#ebebef;--line:#e3e3e8;--tx:#0b0b0d;--tx2:#3b3b42;--mu:#6e6e78;--ph:#a2a2ab;--up:#0b9f66;--up-bg:rgba(11,159,102,.12);--down:#e5484d;--inv:#0b0b0d;--invtx:#fff;--nav:rgba(255,255,255,.92);--barm:#bfe6d5;--barn:#f3c9ca;--f:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-mode]){--bg:#000;--s1:#121214;--s2:#1c1c20;--line:#27272c;--tx:#fff;--tx2:#cfcfd4;--mu:#8e8e96;--ph:#5f5f66;--up:#22d489;--up-bg:rgba(34,212,137,.14);--down:#ff5c5c;--inv:#fff;--invtx:#000;--nav:rgba(10,10,12,.92);--barm:#2b5a48;--barn:#6a2f2f;color-scheme:dark}}
+:root[data-theme="dark"]:not([data-mode]){--bg:#000;--s1:#121214;--s2:#1c1c20;--line:#27272c;--tx:#fff;--tx2:#cfcfd4;--mu:#8e8e96;--ph:#5f5f66;--up:#22d489;--up-bg:rgba(34,212,137,.14);--down:#ff5c5c;--inv:#fff;--invtx:#000;--nav:rgba(10,10,12,.92);--barm:#2b5a48;--barn:#6a2f2f;color-scheme:dark}
+:root[data-mode="dark"]{--bg:#000;--s1:#121214;--s2:#1c1c20;--line:#27272c;--tx:#fff;--tx2:#cfcfd4;--mu:#8e8e96;--ph:#5f5f66;--up:#22d489;--up-bg:rgba(34,212,137,.14);--down:#ff5c5c;--inv:#fff;--invtx:#000;--nav:rgba(10,10,12,.92);--barm:#2b5a48;--barn:#6a2f2f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--tx);font-family:var(--f);-webkit-text-size-adjust:100%}
+body{min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:calc(14px + env(safe-area-inset-top)) 0 10px}
+.top .wrap{display:flex;align-items:center;gap:12px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-weight:800;font-size:15px}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{font-size:12px;color:var(--mu)}
+.pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--s2);color:var(--mu);white-space:nowrap}
+.pill.live{color:var(--up);background:var(--up-bg)}
+.gear{width:34px;height:34px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:0 0 auto}
+.gear svg{width:18px;height:18px;fill:none;stroke:var(--tx);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gear[hidden]{display:none}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="av" id="av" aria-hidden="true">I</div>
+    <div class="who"><b id="title">Mein Ich-ETF</b><span id="subline">Fonds auf mich selbst</span></div>
+    <span class="pill" id="demoPill" hidden>Demo</span>
+    <span class="pill" id="sync">Lädt</span>
+    <button class="gear" type="button" id="gear" aria-label="Einstellungen" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<style>
+.view{display:none;padding-top:6px}
+.view.on{display:block}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:10px 0 4px}
+h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
+.sub{color:var(--mu);font-size:13.5px;line-height:1.45;margin-bottom:14px}
+.field{margin-top:20px}
+.field>label,.field>.lb{display:block;font-size:13px;font-weight:600;color:var(--mu);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border-radius:99px;background:var(--s2);font-size:14px;font-weight:600;color:var(--tx2)}
+.chip[aria-pressed=true]{background:var(--inv);color:var(--invtx)}
+.chip.sm{padding:7px 12px;font-size:13px;font-weight:500;background:transparent;border:1px solid var(--line);color:var(--mu)}
+.in{width:100%;background:var(--s2);border:0;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.4;resize:vertical}
+.in::placeholder{color:var(--ph)}
+.amt{display:flex;align-items:center;gap:14px}
+.amt input[type=range]{flex:1;accent-color:var(--up);height:28px}
+.amt output{min-width:64px;text-align:right;font-weight:800;font-size:22px;color:var(--up);font-variant-numeric:tabular-nums}
+.dchips{margin-top:8px}
+.hint{font-size:12.5px;color:var(--mu);margin-top:4px;line-height:1.45}
+.cta{display:block;width:100%;margin-top:26px;padding:16px;border-radius:99px;background:var(--inv);color:var(--invtx);font-weight:800;font-size:16px}
+.cta:active{transform:scale(.98)}
+.cta[disabled]{opacity:.5}
+.cta2{display:block;width:100%;margin-top:10px;padding:15px;border-radius:99px;background:var(--s2);color:var(--tx);font-weight:700;font-size:15px}
+.note{background:var(--s1);border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.5;color:var(--tx2);margin-top:16px}
+.empty{color:var(--mu);padding:30px 0;text-align:center;font-size:14px}
+[hidden]{display:none!important}
+.hlink{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 10px;padding:0;color:var(--tx);text-align:left}
+.infoPrev{font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mu{color:var(--mu)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{background:var(--s1);border-radius:14px;padding:12px 14px;min-width:0}
+.sc span{display:block;font-size:12.5px;color:var(--mu)}
+.sc b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ev{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.dtile{width:48px;height:48px;border-radius:12px;background:var(--s2);display:grid;place-items:center;align-content:center;flex:0 0 auto}
+.dtile b{font-size:17px;font-weight:800;line-height:1}
+.dtile span{font-size:10px;font-weight:700;color:var(--mu);letter-spacing:.04em}
+.ev .t{min-width:0}
+.ev .t b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+.ev .t span{font-size:12.5px;color:var(--mu)}
+.uchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.uchip{display:flex;align-items:center;gap:8px;background:var(--s1);border-radius:99px;padding:8px 14px 8px 8px;max-width:100%}
+.ua{width:28px;height:28px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 auto}
+.uchip b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchip .g{color:var(--up);font-size:13px;font-weight:700;white-space:nowrap}
+.uchip .g.d{color:var(--down)}
+.bchart{display:flex;gap:6px;align-items:flex-end;height:150px;margin:12px 0 4px}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bar .bc{flex:1;width:100%;display:flex;align-items:flex-end}
+.bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--barm)}
+.bar.on i{background:var(--up)}
+.bar i.neg{background:var(--barn)}
+.bar.on i.neg{background:var(--down)}
+.bar em{font-style:normal;font-size:10.5px;color:var(--mu);white-space:nowrap}
+.bar.on em{color:var(--tx)}
+.fr{display:grid;grid-template-columns:1fr auto 92px;gap:10px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.fr:last-child{border-bottom:0}
+.fr .fl2{color:var(--mu);font-weight:600;font-size:15px}
+.fr b{font-variant-numeric:tabular-nums;font-size:15.5px}
+.fp{text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--mu)}
+.fp.g{color:var(--up)}.fp.b{color:var(--down)}
+.repT{font-size:13px;color:var(--mu);font-weight:600;margin-top:10px}
+.ana p{font-size:14.5px;line-height:1.55;margin-bottom:10px}
+.ana p:last-child{margin-bottom:0}
+.bio{font-size:16px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:6px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.kv span{color:var(--mu);font-weight:600}
+.kv b{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.chg.down{color:var(--down)}
+.tx .r.neg{color:var(--down)}
+.hcard.neg .k{color:var(--down)}
+.mstrip{display:grid;grid-template-columns:repeat(30,1fr);gap:3px}
+.mstrip i{display:block;height:28px;border-radius:5px;background:var(--line)}
+.mstrip i.p{background:var(--up)}.mstrip i.n{background:var(--down)}.mstrip i.m{background:#e6b34d}
+.mlab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);margin:6px 0 12px}
+.msum{font-size:14px;color:var(--tx2);margin-bottom:12px}
+.crow{padding:12px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow .t2{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;margin-bottom:8px}
+.crow .x{height:44px;border-radius:12px;background:var(--s2);color:var(--mu);font-size:12px;font-weight:600}
+.crow .x.ask{background:var(--inv);color:var(--invtx)}
+.crow .in{font-size:15px;padding:11px 13px}
+.back{color:var(--mu);font-weight:600;font-size:14px;padding:8px 0}
+.card{background:var(--s1);border-radius:18px;padding:16px}
+</style>
+
+<!-- LADEN -->
+<section class="view on" id="v-laden" aria-label="Laden"><p class="empty">Dein ETF wird geladen.</p></section>
+
+<!-- START -->
+<section class="view" id="v-start" aria-label="ETF anlegen">
+  <h1>Lege deinen Ich-ETF auf</h1>
+  <p class="sub">Ein Fonds, der nur aus dir besteht. Der Kurs läuft ab deiner Geburt und steigt mit jeder Erinnerung, jedem Erfolg, jeder guten Gewohnheit und jedem Kompliment, das du einzahlst.</p>
+  <form id="fStart" novalidate>
+    <div class="field"><label for="stName">Wie heißt dein ETF?</label><input class="in" id="stName" maxlength="24" placeholder="Dein Vorname" autocomplete="given-name"></div>
+    <div class="field"><label for="stBirth">Geburtsdatum</label><input class="in" type="date" id="stBirth" min="1900-01-01"><p class="hint">Das ist der Tag, an dem dein ETF aufgelegt wird. Du kannst später rückwirkend einzahlen.</p></div>
+    <button class="cta" type="submit" id="stGo">ETF auflegen</button>
+  </form>
+  <button class="cta2" type="button" id="stDemo">Erst die Demo ansehen</button>
+  <button class="cta2" type="button" id="stGift" hidden>Bei einem Freund einzahlen</button>
+  <button class="cta2" type="button" id="stImport">Aus Sicherung wiederherstellen</button>
+  <div class="card set" id="localOffer" hidden style="margin-top:14px">
+    <p class="hint" id="offerTxt" style="margin:0 0 4px"></p>
+    <button class="cta" type="button" id="adoptBtn">In mein Konto übernehmen</button>
+  </div>
+  <p class="note">Deine Einträge sind privat und nur für dich sichtbar. Nur Komplimente von Freunden liegen an einer gemeinsamen Stelle, siehe Hinweis unter „Freunde“.</p>
+</section>
+
+<!-- ÜBERSICHT -->
+<style>
+.price{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.price #pv{font-size:44px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.price .u{font-size:20px;font-weight:700;color:var(--mu)}
+.chg{display:flex;align-items:center;gap:8px;margin-top:2px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;color:var(--up);flex-wrap:wrap}
+.chg svg{width:12px;height:12px}
+.chg .when{color:var(--mu);font-weight:500}
+#chart{margin:14px -18px 0;height:200px;touch-action:none;user-select:none;-webkit-user-select:none}
+#chart svg{display:block;width:100%;height:200px}
+.ranges{display:flex;justify-content:space-between;margin-top:10px}
+.ranges button{flex:1;padding:9px 0;border-radius:99px;font-weight:700;font-size:13px;color:var(--mu)}
+.ranges button[aria-pressed=true]{background:var(--up-bg);color:var(--up)}
+.aged{font-size:13px;color:var(--mu);margin-top:12px;text-align:center}
+.scroller{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller>*{scroll-snap-align:start;flex:0 0 auto;min-width:0}
+.tcard{width:150px;background:var(--s1);border-radius:18px;padding:14px}
+.tcard b{display:block;font-size:14px;font-weight:700}
+.tcard .g{color:var(--up);font-weight:700;font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tcard svg{display:block;width:100%;height:34px;margin-top:10px}
+.hcard{width:240px;background:var(--s1);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.hcard .k{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--up);text-transform:uppercase}
+.hcard b{font-size:16px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.hcard .m{font-size:12.5px;color:var(--mu)}
+.hcard .q{font-size:13.5px;line-height:1.4;color:var(--tx2);overflow-wrap:anywhere}
+.stack{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;margin:6px 0 6px}
+.stack i{display:block;min-width:3px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:15.5px;font-weight:600}
+.row .t span{font-size:12.5px;color:var(--mu)}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}
+.row .r b{display:block;font-size:15.5px;font-weight:700}
+.row .r span{font-size:12.5px;color:var(--up);font-weight:600}
+.bars .b{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;padding:8px 0;font-size:14px}
+.bars .b em{font-style:normal;color:var(--mu);text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.bars .track{height:8px;background:var(--s2);border-radius:99px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--up);border-radius:99px}
+.set label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:6px}
+.set .in{padding:12px 14px}
+.set .gap{margin-top:14px}
+</style>
+<section class="view" id="v-uebersicht" aria-label="Übersicht">
+  <div class="price"><span id="pv">0</span><span class="u">P</span></div>
+  <div class="chg" id="chg"></div>
+  <div id="chart" role="img" aria-label="Kursverlauf des Ich-ETF"></div>
+  <div class="ranges" id="ranges"></div>
+  <p class="aged" id="aged"></p>
+
+  <button class="hlink" type="button" id="goInfo">Informationen <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8e8e96" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <p class="infoPrev" id="infoPrev"></p>
+
+  <h2>Wichtigste Statistiken</h2>
+  <div class="stats" id="stats"></div>
+
+  <h2>Trend</h2>
+  <p class="sub">Was in den letzten 30 Tagen am stärksten gewachsen ist.</p>
+  <div class="scroller" id="trend"></div>
+
+  <h2>Zusammensetzung</h2>
+  <p class="sub">Aus diesen Eigenschaften und Erfolgen besteht dein ETF.</p>
+  <div class="stack" id="stack"></div>
+  <div class="rows" id="holds"></div>
+
+  <h2>Lebensbereiche</h2>
+  <p class="sub">Wo bisher am meisten eingezahlt wurde.</p>
+  <div class="bars" id="areas"></div>
+
+  <h2>Gefühle</h2>
+  <p class="sub">Deine Stimmung der letzten 30 Tage. Nur du siehst sie.</p>
+  <div class="card" id="moodBox"></div>
+
+  <h2>Highlights</h2>
+  <p class="sub">Die Ereignisse, die den Kurs am stärksten bewegt haben, nach oben und nach unten.</p>
+  <div class="scroller" id="hl"></div>
+
+  <button class="hlink" type="button" id="goEvents">Ereignisse <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8e8e96" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div id="evPrev"></div>
+
+  <div hidden><h2>User besitzen auch</h2>
+  <p class="sub">Andere, die ihren Ich-ETF nutzen. Tippe auf einen, um bei ihm oder ihr einzuzahlen.</p>
+  <input class="in" id="dirQ" type="search" placeholder="Suche nach Name, WKN oder ISIN" autocomplete="off" aria-label="Suche im Verzeichnis">
+  <div class="uchips" id="dirList"></div>
+  <p class="hint" id="dirNote"></p></div>
+
+  <button class="hlink" type="button" id="goFin">Finanzen <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8e8e96" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <p class="repT" id="finLab"></p>
+  <div class="rows" id="finPrev"></div>
+
+</section>
+
+<!-- INFORMATIONEN -->
+<section class="view" id="v-informationen" aria-label="Informationen">
+  <button class="back" type="button" id="infoBack">‹ Zurück</button>
+  <h1>Informationen</h1>
+  <p class="sub">Ein Text über dich, wie bei einer Unternehmensbeschreibung. Nur du siehst ihn.</p>
+  <div id="infoRead">
+    <p class="bio" id="bioText"></p>
+    <button class="cta2" type="button" id="bioEdit">Text bearbeiten</button>
+  </div>
+  <form id="bioForm" hidden novalidate>
+    <div class="chips" id="bioChips"></div>
+    <div class="field"><label for="bioIn">Über mich</label><textarea class="in" id="bioIn" rows="10" maxlength="1200" placeholder="Wer bist du, was ist dir wichtig, was liebst du, was hast du vor?"></textarea><p class="hint" id="bioCount"></p></div>
+    <button class="cta" type="submit">Speichern</button>
+    <button class="cta2" type="button" id="bioCancel">Abbrechen</button>
+  </form>
+  <div id="kvInfo" style="margin-top:22px"></div>
+  <p class="note">ISIN und WKN sind frei erfunden und gehören zu keinem echten Wertpapier.</p>
+</section>
+
+<!-- EREIGNISSE -->
+<section class="view" id="v-ereignisse" aria-label="Ereignisse">
+  <button class="back" type="button" id="evBack">‹ Zurück</button>
+  <h1>Ereignisse</h1>
+  <div id="evList"></div>
+  <h2>Finanzbericht</h2>
+  <p class="sub">Die Analyse deines ETF wie ein Quartalsbericht. Tippe auf einen Balken, um den Zeitraum zu wechseln.</p>
+  <div class="chips" id="repMode"></div>
+  <div class="bchart" id="repBars"></div>
+  <p class="repT" id="repTitle"></p>
+  <div class="rows" id="repTable"></div>
+  <h2>Analyse</h2>
+  <div class="card ana" id="repText"></div>
+  <p class="note">Kein echter Geschäftsbericht und keine Anlageberatung. Alle Zahlen stammen aus deinen eigenen Einträgen.</p>
+</section>
+
+<!-- EINSTELLUNGEN -->
+<style>
+.set label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:6px}
+.set .in{padding:12px 14px}
+.set .gap{margin-top:16px}
+.pubrow{display:flex!important;align-items:center;gap:10px;font-size:14px!important;color:var(--tx)!important}
+.pubrow input{width:20px;height:20px;accent-color:var(--up)}
+.set .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.set .two>div{min-width:0}
+.trow{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow input[type=color]{width:40px;height:40px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.trow input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.trow input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.trow input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.trow .in{padding:10px 12px;font-size:15px}
+.trow .x{height:40px;border-radius:12px;background:var(--s2);color:var(--mu);font-size:12px;font-weight:600}
+.trow .x.ask{background:var(--inv);color:var(--invtx)}
+.thead{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 40px;gap:8px;font-size:11.5px;color:var(--mu);padding-bottom:4px}
+</style>
+<section class="view" id="v-einstellungen" aria-label="Einstellungen">
+  <button class="back" type="button" id="setBack">‹ Zurück</button>
+  <h1>Einstellungen</h1>
+  <p class="sub">Passe deinen ETF an dich an. Änderungen gelten sofort.</p>
+
+  <h2>Darstellung</h2>
+  <div class="card set">
+    <span class="hint" style="margin:0 0 10px;display:block">Farbschema</span>
+    <div class="chips" id="themeChips"></div>
+    <p class="hint">Gilt für dieses Gerät. „System“ folgt der Einstellung deines Geräts.</p>
+  </div>
+
+  <h2>Allgemein</h2>
+  <div class="card set">
+    <label for="nameIn">Name des ETF</label>
+    <input class="in" type="text" id="nameIn" maxlength="24" autocomplete="off">
+    <div class="gap"><label for="birthIn">Geburtsdatum</label><input class="in" type="date" id="birthIn" min="1900-01-01"></div>
+    <div class="gap"><label for="isinIn">ISIN</label><input class="in" type="text" id="isinIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ZZ0MIA2026X"><p class="hint">Eigene ISIN: 2 Buchstaben und 9 Zeichen. Die Prüfziffer am Ende ergänze ich. Leer lassen für die Standard-ISIN. Sie ist frei erfunden. Freunde zahlen weiterhin über die WKN ein.</p></div>
+    <div hidden><label class="gap pubrow" for="pubCb"><input type="checkbox" id="pubCb"> Im Verzeichnis „User besitzen auch“ sichtbar</label>
+    <p class="hint">Dann sehen andere Nutzer deinen ETF-Namen, deine WKN und die Veränderung der letzten 30 Tage. Deinen Informationen-Text und deine Einträge sehen sie nicht. Ohne Speicherung ist das nicht möglich.</p></div>
+  </div>
+
+  <h2>Kennzahl</h2>
+  <p class="sub">Bestimme, was dein Kurs misst und wie er rechnet.</p>
+  <div class="card set">
+    <label for="unitIn">Einheit</label>
+    <input class="in" type="text" id="unitIn" maxlength="6" autocomplete="off">
+    <div class="chips gap" id="unitChips"></div>
+    <div class="two gap">
+      <div><label for="baseIn">Startwert bei Geburt</label><input class="in" type="number" inputmode="numeric" id="baseIn" min="1" max="100000"></div>
+      <div><label for="maxIn">Höchste Stärke</label><input class="in" type="number" inputmode="numeric" id="maxIn" min="3" max="100"></div>
+    </div>
+    <div class="gap"><label for="hlIn">Highlight ab</label><input class="in" type="number" inputmode="numeric" id="hlIn" min="1" max="100"></div>
+    <p class="hint">Der Startwert ist der Kurs am Tag deiner Geburt. Die höchste Stärke begrenzt, wie viel eine einzelne Einzahlung wert sein kann. Ab dem Highlight-Wert erscheint ein Ereignis als Punkt im Chart.</p>
+  </div>
+
+  <h2>Zusammensetzung</h2>
+  <p class="sub">Lege fest, aus welchen Eigenschaften dein ETF besteht. Das Startgewicht zählt von Geburt an mit und erhöht den Startwert.</p>
+  <div class="card set">
+    <div class="thead"><span></span><span>Eigenschaft</span><span>Start</span><span></span></div>
+    <div id="traitEd"></div>
+    <button class="cta2" type="button" id="traitAdd">Eigenschaft hinzufügen</button>
+    <button class="cta2" type="button" id="traitReset">Auf Standard zurücksetzen</button>
+    <p class="hint">Umbenennen übernimmt alle bisherigen Einzahlungen. Beim Löschen bleiben sie erhalten, zählen dann aber ohne Eigenschaft. Freunde wählen aus den Standard-Eigenschaften: Komplimente zählen nur in deiner Zusammensetzung, wenn die Eigenschaft bei dir genauso heißt.</p>
+  </div>
+  <h2>Bereiche und Ideen</h2>
+  <p class="sub">Lege fest, in welchen Lebensbereichen du einzahlst und welche Ideen dir dort vorgeschlagen werden.</p>
+  <div class="card set">
+    <div id="catEd"></div>
+    <button class="cta2" type="button" id="catAdd">Bereich hinzufügen</button>
+    <button class="cta2" type="button" id="catReset">Auf Standard zurücksetzen</button>
+    <p class="hint">Ideen schreibst du durch Komma getrennt. Beim Löschen eines Bereichs bleiben seine Einzahlungen erhalten und erscheinen unter „Sonstiges“.</p>
+  </div>
+  <h2>Sicherung</h2>
+  <div class="card set">
+    <div class="chips" id="storChips"></div>
+    <p class="hint" id="storHint"></p>
+    <button class="cta2" type="button" id="expBtn" hidden>Sicherung als Datei speichern</button>
+    <button class="cta2" type="button" id="expCopy">Sicherung kopieren</button>
+    <button class="cta2" type="button" id="impBtn">Sicherung wiederherstellen</button>
+    <div id="impConfirm" hidden class="gap">
+      <p class="hint" id="impConfTxt"></p>
+      <button class="cta" type="button" id="impYes">Ja, wiederherstellen</button>
+      <button class="cta2" type="button" id="impNo">Abbrechen</button>
+    </div>
+    <details class="gap"><summary class="hint" style="cursor:pointer">Sicherung als Text einfügen</summary>
+      <textarea class="in" id="impTxt" rows="4" placeholder="Hier den kopierten Text einfügen" style="margin-top:8px"></textarea>
+      <button class="cta2" type="button" id="impTxtGo">Aus Text wiederherstellen</button>
+    </details>
+    <textarea class="in gap" id="expTxt" rows="4" readonly hidden></textarea>
+    <p class="hint">Die Sicherung enthält dein Profil, alle Einträge und Komplimente von Freunden. Heb die Datei gut auf: Wer sie hat, kann alles lesen. Beim Wiederherstellen werden dein Profil ersetzt und Einträge zusammengeführt.</p>
+  </div>
+  <input type="file" id="impFile" accept=".json,application/json,text/plain" hidden>
+  <button class="cta2" type="button" id="demoOff" hidden>Demo beenden</button>
+</section>
+
+<!-- EINZAHLEN -->
+<section class="view" id="v-einzahlen" aria-label="Einzahlen">
+  <h1>Einzahlen</h1>
+  <p class="sub" id="ownLead"></p>
+  <div class="chips" id="ownKinds"></div>
+  <form id="fOwn" novalidate>
+    <div class="field" id="grpEmo" hidden><span class="lb">Wie fühlst du dich?</span><div class="chips" id="ownEmos"></div></div>
+    <div class="field" id="grpLv" hidden><label for="ownLv">Intensität</label>
+      <div class="amt"><input type="range" id="ownLv" min="1" max="5" value="3"><output id="lvOut" for="ownLv">3 von 5</output></div>
+      <p class="hint">Nur du siehst diesen Eintrag. Er verändert den Kurs nicht.</p></div>
+    <div class="field" id="grpCat"><span class="lb">Bereich</span><div class="chips" id="ownCats"></div></div>
+    <div class="field" id="grpIdeas"><span class="lb">Ideen</span><div class="chips" id="ownIdeas"></div></div>
+    <div class="field"><label for="ownTitle" id="ownTitleLb">Was war es?</label><input class="in" id="ownTitle" maxlength="80" autocomplete="off"></div>
+    <div class="field"><label for="ownDate">Datum</label><input class="in" type="date" id="ownDate"><div class="chips dchips" id="ownDateChips"></div><p class="hint">Du kannst rückwirkend bis zu deiner Geburt eintragen.</p></div>
+    <div class="field"><label for="ownNote">Notiz (optional)</label><textarea class="in" id="ownNote" rows="3" maxlength="300" placeholder="Wie hat es sich angefühlt?"></textarea></div>
+    <div class="field" id="grpTrait"><span class="lb">Betrifft meine Eigenschaft</span><div class="chips" id="ownTraits"></div></div>
+    <div class="field" id="grpPts"><label for="ownPts">Stärke</label>
+      <div class="amt"><input type="range" id="ownPts" min="1" max="10" value="4"><output id="ownOut" for="ownPts">+4 P</output></div>
+      <p class="hint" id="ownHint"></p></div>
+    <button class="cta" type="submit" id="ownGo">Einzahlen</button>
+  </form>
+</section>
+
+<!-- VERLAUF -->
+<style>
+.fl{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.mh{font-size:13px;font-weight:700;color:var(--mu);margin:24px 0 4px;text-transform:capitalize}
+.tx{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.ic{width:42px;height:42px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:0 0 auto}
+.ic svg{width:20px;height:20px;fill:none;stroke:var(--tx);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tx .t{flex:1;min-width:0}
+.tx .t b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+.tx .t span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
+.tx .t p{font-size:13.5px;color:var(--tx2);margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+.tx .r{text-align:right;font-weight:800;color:var(--up);font-variant-numeric:tabular-nums;font-size:16px}
+.tx .del{display:block;margin:6px 0 0 auto;font-size:12px;color:var(--mu);font-weight:500}
+</style>
+<section class="view" id="v-verlauf" aria-label="Verlauf">
+  <h1>Verlauf</h1>
+  <p class="sub">Alle Einzahlungen, von dir und von Freunden.</p>
+  <div class="fl" id="logFilter"></div>
+  <div id="log"></div>
+</section>
+
+<!-- FREUNDE -->
+<style>
+.code{font-size:34px;font-weight:800;letter-spacing:.14em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.wall .tx .t p{font-size:14.5px;color:var(--tx)}
+</style>
+<section class="view" id="v-freunde" aria-label="Freunde">
+  <h1>Freunde</h1>
+  <p class="sub">Freunde zahlen mit einem Kompliment oder dem, was sie an dir schätzen, direkt auf deinen ETF ein. Dafür brauchen sie deine WKN oder ISIN, oder sie finden dich unter „User besitzen auch“.</p>
+  <div class="card">
+    <span class="hint">Deine WKN (ETF-Code)</span>
+    <div class="code" id="myCode">······</div>
+    <span class="hint">Deine ISIN</span>
+    <div class="hint" id="myIsin" style="color:var(--tx);font-size:15px;font-weight:600;margin:2px 0 8px">············</div>
+    <button class="cta2" type="button" id="copyCode">WKN kopieren</button>
+  </div>
+  <button class="cta2" type="button" id="toGift">Bei einem Freund einzahlen</button>
+  <h2>Wertschätzungs-Wand</h2>
+  <div class="wall" id="wall"></div>
+  <p class="note">Komplimente werden an einer gemeinsamen Stelle gespeichert und mit deinem Code zugeordnet. Andere Nutzer der Seite sehen sie in der App nicht, technisch lesbar sind sie aber. Schreib deshalb nichts Geheimes hinein. Deine eigenen Einträge bleiben privat.</p>
+</section>
+
+<!-- BEI FREUND EINZAHLEN -->
+<section class="view" id="v-geschenk" aria-label="Bei einem Freund einzahlen">
+  <button class="back" type="button" id="giftBack">‹ Zurück</button>
+  <h1 id="giftTitle">Bei einem Freund einzahlen</h1>
+  <p class="sub">Gib die WKN oder ISIN deines Freundes ein und schreib etwas Liebes.</p>
+  <form id="fGift" novalidate>
+    <div class="field"><label for="gCode">WKN oder ISIN</label><input class="in" id="gCode" maxlength="12" placeholder="WKN (6 Zeichen) oder ISIN" autocomplete="off" autocapitalize="characters"></div>
+    <div class="field"><label for="gName">Dein Name</label><input class="in" id="gName" maxlength="30" placeholder="z. B. Lena" autocomplete="given-name"></div>
+    <div class="field"><label for="gText">Was schätzt du an ihm oder ihr?</label><textarea class="in" id="gText" rows="4" maxlength="300" placeholder="Schreib etwas Liebes, eine Erinnerung oder ein Danke."></textarea></div>
+    <div class="field"><label for="gDate">Datum</label><input class="in" type="date" id="gDate" min="1900-01-01"><div class="chips dchips" id="gDateChips"></div></div>
+    <div class="field"><span class="lb">Das zeigt sich besonders</span><div class="chips" id="gTraits"></div></div>
+    <div class="field"><label for="gPts">Wie viel ist es dir wert?</label>
+      <div class="amt"><input type="range" id="gPts" min="1" max="10" value="5"><output id="gOut" for="gPts">+5 P</output></div></div>
+    <button class="cta" type="submit" id="gGo">Einzahlen</button>
+  </form>
+</section>
+
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs[hidden]{display:none}
+.tabs .in2{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 9px;font-size:11px;font-weight:600;color:var(--mu)}
+.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--tx)}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-12px);opacity:0;background:var(--inv);color:var(--invtx);font-weight:700;font-size:14px;padding:11px 18px;border-radius:99px;z-index:20;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav class="tabs" id="nav" aria-label="Bereiche" hidden>
+  <div class="in2" id="tabs">
+    <button data-v="uebersicht" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg>Übersicht</button>
+    <button data-v="einzahlen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Einzahlen</button>
+    <button data-v="verlauf"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Verlauf</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var DAY=864e5, NOW=Date.now();
+var DEF_CATS=[
+["erinnerung","Erinnerung",["Schönen Moment festgehalten","Gemeinsamer Abend","Ausflug","Foto gedruckt"]],
+["selfcare","Self-Care",["Sport gemacht","Spaziergang","Früh ins Bett","Digital Detox","Gesund gekocht"]],
+["gesundheit","Gesundheit",["Arzttermin wahrgenommen","Vorsorge gemacht","Zahnarzt","Impfung aufgefrischt","Rezept abgeholt","Wasser getrunken"]],
+["interessen","Interessen",["Buch gelesen","Etwas Neues gelernt","Konzert besucht","Hobby-Stunde"]],
+["freundschaft","Freundschaft",["Nachricht geschrieben","Treffen geplant","Zugehört","Überraschung gemacht"]],
+["erfolg","Erfolg",["Ziel erreicht","Prüfung bestanden","Lob bekommen","Durchgehalten"]],
+["karriere","Karriere",["Aufgabe abgeschlossen","Bewerbung abgeschickt","Weiterbildung gemacht","Netzwerk-Gespräch","Beförderung"]],
+["alltag","Alltag",["Geputzt","Aufgeräumt","Wäsche gemacht","Erledigung abgehakt"]]];
+var OUT_IDEAS=["Streit gehabt","Aufgeschoben","Zu wenig geschlafen","Fehler passiert","Absage bekommen","Ungesund gegessen","Sport ausgelassen","Zu viel Zeit am Handy"];
+var EMOS=[["Freude",1],["Dankbarkeit",1],["Stolz",1],["Ruhe",1],["Liebe",1],["Hoffnung",1],["Müdigkeit",0],["Langeweile",0],["Stress",-1],["Traurigkeit",-1],["Wut",-1],["Angst",-1],["Erschöpfung",-1],["Einsamkeit",-1],["Überforderung",-1]];
+function emoVal(n){for(var i=0;i<EMOS.length;i++)if(EMOS[i][0]===n)return EMOS[i][1];return 0}
+
+var DEF_TRAITS=[["Neugier","#4cc3ff"],["Humor","#ffb84d"],["Durchhaltevermögen","#22d489"],["Loyalität","#9b8cff"],["Kreativität","#ff7aa8"],["Gelassenheit","#6ee7e0"],["Wärme","#ff8f5a"],["Karriere","#c8d65a"]];
+var GIFT_TRAITS=DEF_TRAITS.map(function(t){return t[0]});
+var PALETTE=["#4cc3ff","#ffb84d","#22d489","#9b8cff","#ff7aa8","#6ee7e0","#ff8f5a","#c8d65a","#e0e0e6","#ff6b6b","#5b8def","#d49bff"];
+var UNITS=["P","€","$","Pkt","Karma"];
+function clampN(v,a,b,d){v=Math.round(Number(v));if(!isFinite(v))return d;return Math.max(a,Math.min(b,v))}
+function defCfg(){return{v:2,unit:"P",base:100,hl:8,max:10,cats:DEF_CATS.map(function(c){return{id:c[0],n:c[1],i:c[2].slice()}}),traits:DEF_TRAITS.map(function(t){return{n:t[0],c:t[1],s:0}})}}
+function cleanCfg(c){
+  var d=defCfg();if(!c||typeof c!=="object")return d;
+  var o={unit:String(c.unit==null?d.unit:c.unit).trim().slice(0,6)||d.unit,base:clampN(c.base,1,100000,d.base),max:clampN(c.max,3,100,d.max)};
+  o.hl=clampN(c.hl,1,o.max,Math.min(d.hl,o.max));
+  var seen={},tl=[];
+  (Array.isArray(c.traits)?c.traits:d.traits).slice(0,12).forEach(function(t){
+    if(!t||typeof t!=="object")return;var n=String(t.n||"").trim().slice(0,24);if(!n||seen[n])return;seen[n]=1;
+    tl.push({n:n,c:/^#[0-9a-fA-F]{6}$/.test(t.c)?t.c:PALETTE[tl.length%PALETTE.length],s:clampN(t.s,0,10000,0)});
+  });
+  o.traits=tl;
+  var cs=[],ids={};
+  (Array.isArray(c.cats)?c.cats:d.cats).slice(0,12).forEach(function(x){
+    if(!x||typeof x!=="object")return;var n=String(x.n||"").trim().slice(0,24);if(!n)return;
+    var id=/^[a-z0-9_]{1,16}$/.test(x.id)?x.id:"";
+    if(!id||ids[id]||id==="kompliment"||id==="gefuehl")id="c"+Math.random().toString(36).slice(2,9);
+    ids[id]=1;
+    var il=(Array.isArray(x.i)?x.i:[]).slice(0,12).map(function(t){return String(t).trim().slice(0,40)}).filter(Boolean);
+    cs.push({id:id,n:n,i:il});
+  });
+  if((Number(c.v)||1)<2&&!ids.gesundheit&&cs.length<12){var g=DEF_CATS.filter(function(x){return x[0]==="gesundheit"})[0];cs.push({id:g[0],n:g[1],i:g[2].slice()})}
+  o.cats=cs;o.v=2;return o;
+}
+
+var ICONS={erfolg:"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",erinnerung:"M6 3h12v18l-6-4-6 4z",selfcare:"M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7",interessen:"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18",freundschaft:"M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 100-5M17 14c2.5 0 4 2 4 5",kompliment:"M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z",karriere:"M4 8h16v11H4zM9 8V6a2 2 0 012-2h2a2 2 0 012 2v2M4 13h16",alltag:"M4 11l8-7 8 7M6 10v10h12V10",gesundheit:"M3 12h4l2-5 4 10 2-5h6",custom:"M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01",gefuehl:"M12 21a9 9 0 100-18 9 9 0 000 18zM8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01",out:"M12 5v14M6 13l6 6 6-6"};
+var CODE_ALPHA="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+function $(s){return document.querySelector(s)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function iconNode(cat){var s=el("span","ic");s.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICONS[cat]||ICONS.custom)+'"/></svg>';return s}
+function CL(id){if(id==="kompliment")return"Kompliment";if(id==="gefuehl")return"Gefühl";var c=CFG().cats.filter(function(x){return x.id===id})[0];return c?c.n:"Sonstiges"}
+var nf=new Intl.NumberFormat("de-AT",{maximumFractionDigits:0});
+var sf=new Intl.NumberFormat("de-AT",{maximumFractionDigits:0,signDisplay:"exceptZero"});
+var pf=new Intl.NumberFormat("de-AT",{minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:"exceptZero"});
+var xf=new Intl.NumberFormat("de-AT",{minimumFractionDigits:1,maximumFractionDigits:1});
+function fdate(ts){return new Date(ts).toLocaleDateString("de-AT",{day:"numeric",month:"short",year:"numeric"})}
+function dayOf(ts){return Math.floor(ts/DAY)}
+function iso(ts){var d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fromIso(s){var t=new Date(s+"T12:00:00").getTime();return t>0?t:0}
+function makeCode(){var a=new Uint8Array(6),o="";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<6;i++)a[i]=Math.floor(Math.random()*256)}for(var j=0;j<6;j++)o+=CODE_ALPHA.charAt(a[j]%CODE_ALPHA.length);return o}
+function isinOf(code){
+  var body="ZZ000"+code;
+  if(profile&&profile.isin&&profile.code===code)body=profile.isin;
+  var digits="";
+  for(var i=0;i<body.length;i++){var c=body.charCodeAt(i);digits+=c>=65?String(c-55):body.charAt(i)}
+  var sum=0,dbl=true;
+  for(var k=digits.length-1;k>=0;k--){var n=Number(digits.charAt(k));if(dbl){n*=2;if(n>9)n-=9}sum+=n;dbl=!dbl}
+  return body+((10-sum%10)%10);
+}
+function tickerOf(name){var t=String(name||"").toUpperCase().replace(/[^A-ZÄÖÜ]/g,"").slice(0,4);return t||"ICH"}
+function codeFromInput(v){
+  v=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(v.length===12&&v.indexOf("ZZ000")===0)v=v.slice(5,11);
+  return /^[A-Z2-9]{6}$/.test(v)?v:"";
+}
+
+/* ---------- Demo ---------- */
+function S(d,cat,title,pts,trait,note){return{id:"s"+d+cat,kind:"own",t:"dep",cat:cat,title:title,pts:pts,v:pts,trait:trait,note:note||"",lv:0,emo:"",ts:NOW-d*DAY}}
+function O(d,cat,title,pts,trait){return{id:"o"+d,kind:"own",t:"out",cat:cat,title:title,pts:pts,v:-pts,trait:trait||"",note:"",lv:0,emo:"",ts:NOW-d*DAY}}
+function M(d,emo,lv,title){return{id:"m"+d+emo,kind:"own",t:"mood",cat:"gefuehl",title:title||"",pts:0,v:0,trait:"",note:"",lv:lv,emo:emo,ts:NOW-d*DAY}}
+function G(d,from,text,pts,trait){return{id:"g"+d,kind:"gift",t:"dep",cat:"kompliment",title:text,pts:pts,v:pts,trait:trait,from:from,note:"",lv:0,emo:"",ts:NOW-d*DAY}}
+var DEMO_PROFILE={name:"Beispiel",birth:NOW-9500*DAY,code:"DEMO00"};
+var DEMO=[
+S(9000,"erfolg","Fahrrad fahren gelernt",6,"Durchhaltevermögen"),
+S(7500,"freundschaft","Beste Freundin kennengelernt",8,"Loyalität"),
+S(5000,"erinnerung","Erste große Reise",7,"Neugier"),
+S(3000,"erfolg","Abschluss geschafft",9,"Durchhaltevermögen"),
+S(330,"erfolg","Große Prüfung bestanden",12,"Durchhaltevermögen","Monatelang vorbereitet, am Ende hat es gepasst."),
+S(300,"erinnerung","Sommerabend am See mit allen",4,"Wärme"),
+S(270,"interessen","Neue Sprache angefangen",5,"Neugier"),
+S(240,"selfcare","Sieben Tage Abendroutine durchgezogen",4,"Durchhaltevermögen"),
+S(210,"freundschaft","Überraschungsbesuch bei einer Freundin",6,"Loyalität"),
+S(180,"erfolg","Projekt abgeschlossen und Lob bekommen",9,"Kreativität"),
+S(150,"interessen","Konzert besucht",3,"Kreativität"),
+S(120,"selfcare","Digital-Detox-Wochenende",5,"Gelassenheit"),
+S(95,"freundschaft","Geburtstagsbrief von Hand geschrieben",5,"Wärme"),
+S(70,"erinnerung","Erster Schnee, langer Spaziergang",3,"Gelassenheit"),
+S(55,"erfolg","Neue Bestzeit beim Laufen",8,"Durchhaltevermögen"),
+S(40,"interessen","Buch fertig gelesen",4,"Neugier"),
+S(28,"freundschaft","Alte Freundschaft wieder aufgefrischt",7,"Loyalität"),
+S(20,"selfcare","Früh schlafen gegangen",2,"Gelassenheit"),
+S(9,"erfolg","Wichtiges Ziel erreicht",10,"Durchhaltevermögen"),
+S(4,"erinnerung","Gemeinsames Kochen mit viel Gelächter",4,"Humor"),
+S(250,"karriere","Neuen Job angefangen",9,"Karriere"),
+S(33,"gesundheit","Vorsorgeuntersuchung gemacht",6,"Durchhaltevermögen"),
+S(45,"karriere","Präsentation gehalten",6,"Karriere"),
+S(12,"selfcare","Sport gemacht",3,"Durchhaltevermögen"),
+S(3,"alltag","Geputzt",2,"Gelassenheit"),
+O(190,"selfcare","Wochenlang kaum Sport",4,"Durchhaltevermögen"),
+O(62,"freundschaft","Streit mit einer Freundin",5,"Loyalität"),
+O(15,"karriere","Absage bekommen",4,"Karriere"),
+M(1,"Freude",4,"Gutes Telefonat"),M(2,"Stress",4,"Viel auf einmal"),M(3,"Ruhe",3),M(5,"Müdigkeit",3),M(8,"Traurigkeit",3,"Vermisse alte Zeiten"),M(10,"Stolz",4),M(14,"Erschöpfung",4),M(16,"Freude",3),M(20,"Wut",3,"Ärger im Alltag"),M(25,"Hoffnung",4),
+G(200,"Lena","Du bringst jeden zum Lachen, auch an schlechten Tagen.",6,"Humor"),
+G(100,"Max","Auf dich kann man sich immer verlassen.",7,"Loyalität"),
+G(35,"Sophie","Deine Ideen sind einfach anders und genau deshalb gut.",5,"Kreativität"),
+G(6,"Jonas","Danke, dass du immer zuhörst und dir Zeit nimmst.",8,"Wärme")
+];
+
+/* ---------- Zustand ---------- */
+var db=null,uid=null,mode="laden"; /* laden | db | lokal */
+var profile=null,demo=false,ownMap={},giftMap={},loaded={profile:false};
+var range=0,logFilter="alle",tab="laden",pendingDel=null,booted=false;
+var RANGES=[["1W",7,"Letzte 7 Tage"],["1M",30,"Letzte 30 Tage"],["3M",90,"Letzte 3 Monate"],["1J",365,"Letztes Jahr"],["5J",1825,"Letzte 5 Jahre"],["Max",0,"Seit Geburt"]];
+
+function base(){return "data/users/"+uid}
+function clean(d,kind){
+  if(!d||typeof d!=="object")return null;
+  var t=kind==="gift"?"dep":(d.t==="out"||d.t==="mood"?d.t:"dep");
+  var pts=Math.round(Number(d.pts));if(!(pts>=1))pts=1;var mp=kind==="gift"?10:100;if(pts>mp)pts=mp;
+  if(t==="mood")pts=0;
+  var ts=Number(d.ts);if(!(ts>0)||ts>NOW+DAY)ts=NOW;
+  var trait=t==="mood"?"":String(d.trait||"").slice(0,24);
+  var cat=kind==="gift"?"kompliment":(t==="mood"?"gefuehl":(/^[a-z0-9_]{1,16}$/.test(d.cat)?d.cat:"erfolg"));
+  return{kind:kind,t:t,cat:cat,title:String(d.title||"").slice(0,300),note:String(d.note||"").slice(0,300),from:String(d.from||"").slice(0,30),pts:pts,v:t==="out"?-pts:pts,trait:trait,emo:t==="mood"?String(d.emo||"").slice(0,20):"",lv:t==="mood"?clampN(d.lv,1,5,3):0,ts:ts};
+}
+function cleanIsin(v){v=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,11);return /^[A-Z]{2}[A-Z0-9]{9}$/.test(v)?v:""}
+function cleanProfile(d){
+  if(!d||typeof d!=="object")return null;
+  var b=Number(d.birth);if(!(b>0)||b>NOW)return null;
+  var code=String(d.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);if(code.length!==6)code=makeCode();
+  return{name:String(d.name||"Ich").slice(0,24)||"Ich",birth:b,code:code,cfg:cleanCfg(d.cfg),bio:String(d.bio||"").slice(0,1200),pub:d.pub===true,isin:cleanIsin(d.isin)};
+}
+function fromMap(m,kind){var out=[];Object.keys(m).forEach(function(id){var c=clean(m[id],kind);if(c){c.id=id;out.push(c)}});return out}
+function allEntries(){
+  var list;
+  if(demo)list=DEMO.slice();
+  else list=fromMap(ownMap,"own").concat(fromMap(giftMap,"gift"));
+  list.sort(function(a,b){return a.ts-b.ts});
+  return list;
+}
+var demoCfg=defCfg();
+function P(){return demo?DEMO_PROFILE:profile}
+function CFG(){return demo?demoCfg:(profile?profile.cfg:defCfg())}
+function TN(){return CFG().traits.map(function(t){return t.n})}
+function TC(n){var t=CFG().traits.filter(function(x){return x.n===n})[0];return t?t.c:"#8e8e96"}
+function U(){return CFG().unit}
+function BASE0(){var c=CFG();return c.base+c.traits.reduce(function(a,t){return a+t.s},0)}
+
+/* ---------- Kurs ---------- */
+function series(rd){
+  var E=allEntries(),endDay=dayOf(NOW),bd=dayOf(P().birth);
+  var startDay=rd?Math.max(endDay-rd,bd):bd;
+  if(endDay-startDay<7)startDay=endDay-7;
+  var fd=[],fv=[],v=BASE0(),k=0;
+  for(var d=startDay;d<=endDay;d++){
+    while(k<E.length&&dayOf(E[k].ts)<=d){v=Math.max(0,v+E[k].v);k++}
+    fd.push(d);fv.push(v);
+  }
+  var step=Math.max(1,Math.ceil(fd.length/500)),days=[],vals=[];
+  for(var i=0;i<fd.length;i+=step){days.push(fd[i]);vals.push(fv[i])}
+  if(days[days.length-1]!==fd[fd.length-1]){days.push(fd[fd.length-1]);vals.push(fv[fv.length-1])}
+  return{days:days,vals:vals,E:E,startDay:startDay,step:step};
+}
+function ageText(){
+  var p=P(),b=new Date(p.birth),n=new Date(NOW),y=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth();
+  if(n.getDate()<b.getDate())m--;if(m<0){y--;m+=12}
+  if(y<=0&&m<=0)return Math.max(0,Math.floor((NOW-p.birth)/DAY))+" Tage";
+  return (y>0?y+(y===1?" Jahr":" Jahre"):"")+(y>0&&m>0?" und ":"")+(m>0?m+(m===1?" Monat":" Monate"):"");
+}
+var cur=null;
+function setHead(v,v0,label){
+  $("#pv").textContent=nf.format(v);$(".price .u").textContent=U();
+  var d=v-v0,pct=v0?d/v0*100:0,c=$("#chg");c.textContent="";c.className="chg"+(d<0?" down":"");
+  var tri=document.createElementNS("http://www.w3.org/2000/svg","svg");tri.setAttribute("viewBox","0 0 12 12");
+  tri.innerHTML='<path fill="currentColor" d="'+(d>=0?"M6 1l5 9H1z":"M6 11L1 2h10z")+'"/>';
+  c.appendChild(tri);c.appendChild(el("span",null,sf.format(d)+" "+U()+" ("+pf.format(pct)+" %)"));c.appendChild(el("span","when",label));
+}
+function rangeLabel(){for(var i=0;i<RANGES.length;i++)if(RANGES[i][1]===range)return RANGES[i][2];return""}
+function renderHead(){
+  var p=P();if(!p)return;
+  $("#title").textContent=p.name+" ETF";
+  $("#av").textContent=(p.name||"I").trim().charAt(0).toUpperCase()||"I";
+  $("#subline").textContent="Aufgelegt am "+fdate(p.birth);
+  $("#demoPill").hidden=!demo;
+  $("#aged").textContent="Dein ETF ist "+ageText()+" alt";
+}
+function renderRanges(){
+  var box=$("#ranges");box.textContent="";
+  RANGES.forEach(function(r){var b=el("button",null,r[0]);b.type="button";b.setAttribute("aria-pressed",String(range===r[1]));
+    b.addEventListener("click",function(){range=r[1];renderRanges();renderChart()});box.appendChild(b)});
+}
+function renderChart(){
+  if(!P())return;
+  var box=$("#chart"),W=box.clientWidth||360,H=200,T=18,B=10;
+  var s=series(range),n=s.days.length,vals=s.vals;
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+  if(mx-mn<2){mn-=1;mx+=1}
+  var pad=(mx-mn)*.12;mn-=pad;mx+=pad*.5;
+  function X(i){return n>1?i/(n-1)*W:W}
+  function Y(v){return T+(1-(v-mn)/(mx-mn))*(H-T-B)}
+  var d="";for(var i=0;i<n;i++)d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(vals[i]).toFixed(1);
+  var area=d+"L"+W+" "+H+"L0 "+H+"Z",marks="";
+  s.E.forEach(function(e){
+    if(e.t==="mood"||Math.abs(e.v)<CFG().hl)return;var di=dayOf(e.ts)-s.startDay;if(di<0)return;var ix=Math.min(n-1,Math.round(di/s.step));
+    marks+='<circle cx="'+X(ix).toFixed(1)+'" cy="'+Y(vals[ix]).toFixed(1)+'" r="4.5" style="fill:var(--bg);stroke:'+(e.v<0?"var(--down)":"var(--up)")+'" stroke-width="2"/>';
+  });
+  var ex=X(n-1),ey=Y(vals[n-1]);
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none">'+
+    '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--up)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--up)" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+area+'" fill="url(#ga)"/><path d="'+d+'" fill="none" style="stroke:var(--up)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+marks+
+    '<line id="cl" y1="0" y2="'+H+'" stroke-opacity=".5" stroke-width="1" style="display:none;stroke:var(--tx)"/>'+
+    '<circle id="cd" r="5" stroke-width="2" style="display:none;fill:var(--up);stroke:var(--bg)"/>'+
+    '<circle id="ed" cx="'+(ex-4).toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="4.5" style="fill:var(--up)"/></svg>';
+  cur={s:s,X:X,Y:Y,n:n};
+  setHead(vals[n-1],vals[0],rangeLabel());
+}
+function scrub(ev){
+  if(!cur)return;
+  var box=$("#chart"),r=box.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,ev.clientX-r.left));
+  var i=cur.n>1?Math.round(x/r.width*(cur.n-1)):0,v=cur.s.vals[i];
+  var cl=$("#cl"),cd=$("#cd"),ed=$("#ed"),px=cur.X(i);
+  if(cl){cl.setAttribute("x1",px);cl.setAttribute("x2",px);cl.style.display="";cd.setAttribute("cx",px);cd.setAttribute("cy",cur.Y(v));cd.style.display="";ed.style.display="none"}
+  var d0=cur.s.days[i],d1=i<cur.n-1?cur.s.days[i+1]:d0+1;
+  var hit=cur.s.E.filter(function(e){var dd=dayOf(e.ts);return e.t!=="mood"&&dd>=d0&&dd<d1}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});
+  setHead(v,cur.s.vals[0],fdate(d0*DAY+DAY/2)+(hit.length?" · "+hit[0].title.slice(0,28):""));
+}
+function endScrub(){
+  var cl=$("#cl"),cd=$("#cd"),ed=$("#ed");
+  if(cl){cl.style.display="none";cd.style.display="none";ed.style.display=""}
+  if(cur)setHead(cur.s.vals[cur.n-1],cur.s.vals[0],rangeLabel());
+}
+(function(){var b=$("#chart");
+  b.addEventListener("pointermove",scrub);b.addEventListener("pointerdown",scrub);
+  b.addEventListener("pointerleave",endScrub);b.addEventListener("pointerup",function(e){if(e.pointerType!=="mouse")endScrub()});b.addEventListener("pointercancel",endScrub);
+})();
+
+/* ---------- Zusammensetzung, Trend, Bereiche, Highlights ---------- */
+function spark(points,w,h){
+  var mn=Math.min.apply(null,points),mx=Math.max.apply(null,points);if(mx===mn){mx=mn+1}
+  var d="";points.forEach(function(v,i){d+=(i?"L":"M")+(i/(points.length-1)*w).toFixed(1)+" "+(h-2-(v-mn)/(mx-mn)*(h-4)).toFixed(1)});
+  return'<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" style="stroke:var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+function renderComp(){
+  var E=allEntries(),agg={},u=U();
+  CFG().traits.forEach(function(t){agg[t.n]={pts:t.s,n:0,g30:0}});
+  E.forEach(function(e){if(!e.trait||e.t==="mood")return;var a=agg[e.trait];if(!a)return;a.pts+=e.v;a.n++;if(NOW-e.ts<=30*DAY)a.g30+=e.v});
+  var tot=0;TN().forEach(function(t){tot+=Math.max(0,agg[t].pts)});
+  var list=TN().filter(function(t){return agg[t].pts>0}).sort(function(a,b){return agg[b].pts-agg[a].pts});
+  var st=$("#stack"),hb=$("#holds"),tr=$("#trend"),ab=$("#areas"),hl=$("#hl");
+  st.textContent="";hb.textContent="";tr.textContent="";ab.textContent="";hl.textContent="";
+  if(!list.length){hb.appendChild(el("p","empty",CFG().traits.length?"Noch keine Einzahlungen mit Eigenschaft. Zahle ein, und dein ETF bekommt seine Zusammensetzung.":"Noch keine Eigenschaften. Lege sie in den Einstellungen an."))}
+  list.forEach(function(t){var i=el("i");i.style.flex=String(agg[t].pts);i.style.background=TC(t);i.title=t;st.appendChild(i);
+    var row=el("div","row"),dot=el("span","dot");dot.style.background=TC(t);row.appendChild(dot);
+    var tt=el("div","t");tt.appendChild(el("b",null,t));tt.appendChild(el("span",null,agg[t].n+(agg[t].n===1?" Beitrag":" Beiträge")+" · "+nf.format(agg[t].pts)+" "+u));row.appendChild(tt);
+    var r=el("div","r");r.appendChild(el("b",null,xf.format(agg[t].pts/tot*100)+" %"));
+    if(agg[t].g30!==0){var sp=el("span",null,sf.format(agg[t].g30)+" "+u+" in 30 T");if(agg[t].g30<0)sp.style.color="var(--down)";r.appendChild(sp)}
+    row.appendChild(r);hb.appendChild(row)});
+  var top=list.filter(function(t){return agg[t].g30>0}).sort(function(a,b){return agg[b].g30-agg[a].g30}).slice(0,6);
+  if(!top.length)tr.appendChild(el("p","empty","In den letzten 30 Tagen ist noch nichts gewachsen."));
+  top.forEach(function(t){
+    var c=el("div","tcard");c.appendChild(el("b",null,t));c.appendChild(el("div","g","+"+nf.format(agg[t].g30)+" "+u));
+    var pts=[],ev=E.filter(function(e){return e.trait===t&&e.t!=="mood"});
+    for(var k=0;k<=18;k++){var cut=NOW-(18-k)*5*DAY,run=0;ev.forEach(function(e){if(e.ts<=cut)run+=e.v});pts.push(run)}
+    var w=el("div");w.innerHTML=spark(pts,120,34);c.appendChild(w);tr.appendChild(c);
+  });
+  var cat={},mxc=0;E.forEach(function(e){if(e.t==="mood")return;cat[e.cat]=(cat[e.cat]||0)+e.v});
+  var ids=CFG().cats.map(function(c){return c.id});if(cat.kompliment!=null)ids.push("kompliment");
+  Object.keys(cat).forEach(function(k){if(ids.indexOf(k)<0)ids.push(k);if(cat[k]>mxc)mxc=cat[k]});
+  ids.sort(function(a,b){return (cat[b]||0)-(cat[a]||0)}).forEach(function(k){
+    var val=cat[k]||0,b=el("div","b");b.appendChild(el("span",null,CL(k)));var tk=el("div","track"),f=el("i");f.style.width=(mxc>0?Math.max(0,val)/mxc*100:0)+"%";tk.appendChild(f);b.appendChild(tk);b.appendChild(el("em",null,nf.format(val)));ab.appendChild(b)});
+  var H=E.filter(function(e){return e.t!=="mood"&&Math.abs(e.v)>=CFG().hl}).sort(function(a,b){return b.ts-a.ts});
+  if(!H.length)hl.appendChild(el("p","empty","Ab "+CFG().hl+" "+u+" wird ein Ereignis zum Highlight."));
+  H.forEach(function(e){var c=el("div","hcard"+(e.v<0?" neg":""));c.appendChild(el("span","k",e.kind==="gift"?"Von "+(e.from||"einem Freund"):(e.v<0?"Rückschlag · ":"")+CL(e.cat)));
+    c.appendChild(el("b",null,e.title));if(e.note)c.appendChild(el("p","q",e.note));
+    c.appendChild(el("span","m",(e.v<0?"−":"+")+Math.abs(e.v)+" "+u+(e.trait?" · "+e.trait:"")+" · "+fdate(e.ts)));hl.appendChild(c)});
+  renderMood(E);
+}
+function renderMood(E){
+  var box=$("#moodBox");box.textContent="";
+  var M=E.filter(function(e){return e.t==="mood"});
+  if(!M.length){box.appendChild(el("p","empty","Noch keine Gefühle festgehalten. Unter „Einzahlen“ findest du den Reiter „Gefühl“."));return}
+  var endDay=dayOf(NOW),days={},cnt={},pos=0,neg=0,n30=0;
+  M.forEach(function(e){var d=dayOf(e.ts);if(endDay-d>29||d>endDay)return;var vv=emoVal(e.emo);(days[d]=days[d]||[]).push(vv);n30++;cnt[e.emo]=(cnt[e.emo]||0)+1;if(vv>0)pos++;else if(vv<0)neg++});
+  var strip=el("div","mstrip");strip.setAttribute("role","img");strip.setAttribute("aria-label","Stimmung der letzten 30 Tage");
+  for(var i=29;i>=0;i--){var d=endDay-i,c=el("i"),a=days[d];
+    if(a){var avg=a.reduce(function(x,y){return x+y},0)/a.length;c.className=avg>.3?"p":(avg<-.3?"n":"m")}
+    strip.appendChild(c)}
+  box.appendChild(strip);
+  var lab=el("div","mlab");lab.appendChild(el("span",null,"vor 30 Tagen"));lab.appendChild(el("span",null,"heute"));box.appendChild(lab);
+  box.appendChild(el("p","msum",n30?(n30+(n30===1?" Eintrag":" Einträge")+" · "+pos+" schöne, "+neg+" schwere"):"In den letzten 30 Tagen gab es keinen Eintrag."));
+  var chips=el("div","chips");
+  Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,6).forEach(function(k){chips.appendChild(el("span","chip sm",k+" · "+cnt[k]))});
+  box.appendChild(chips);
+}
+
+/* ---------- Informationen, Kennzahlen, Bericht, Ereignisse, Verzeichnis ---------- */
+var demoBio="Beispiel ist neugierig, hilfsbereit und liebt lange Spaziergänge. Wichtig sind gute Freunde, ein ruhiger Alltag und Projekte, bei denen etwas Neues gelernt wird. Als Nächstes stehen eine neue Sprache und ein größerer Karriereschritt an.";
+var demoDir=[{code:"K7M2QX",name:"Lena",pct:14.2},{code:"R4TV9B",name:"Max",pct:3.1},{code:"H8WNP5",name:"Sophie",pct:-2.4},{code:"B3ZD6C",name:"Jonas",pct:8.7}];
+var dirMap={},giftTarget=null,repMode="q",repSel=null,dirT=null,lastDir="";
+function bioText(){return String((demo?demoBio:(profile?profile.bio:""))||"")}
+function rel(ts){
+  var d=dayOf(ts)-dayOf(NOW);
+  if(d===0)return"Heute";if(d===1)return"Morgen";if(d===-1)return"Gestern";
+  if(d>0)return d<45?"In "+d+" Tagen":"In "+Math.round(d/30.4)+" Monaten";
+  return d>-45?"Vor "+(-d)+" Tagen":"Vor "+Math.round(-d/30.4)+" Monaten";
+}
+function dtile(ts){var t=el("div","dtile");t.appendChild(el("b",null,String(new Date(ts).getDate())));t.appendChild(el("span",null,new Date(ts).toLocaleDateString("de-AT",{month:"short"}).replace(".","").toUpperCase()));return t}
+function kvRow(k,v){var r=el("div","kv");r.appendChild(el("span",null,k));r.appendChild(el("b",null,v));return r}
+function renderInfoPrev(){var b=bioText().trim(),p=$("#infoPrev");p.textContent=b||"Schreib etwas über dich: wer du bist, was dir wichtig ist und was du liebst.";p.className="infoPrev"+(b?"":" mu")}
+function renderInfo(){
+  var p=P(),b=bioText().trim(),box=$("#kvInfo");
+  $("#bioText").textContent=b||"Noch nichts eingetragen. Schreib einen kurzen Text über dich.";
+  $("#bioText").className="bio"+(b?"":" mu");
+  box.textContent="";
+  box.appendChild(kvRow("ISIN",isinOf(p.code)));box.appendChild(kvRow("WKN",p.code));box.appendChild(kvRow("Ticker",tickerOf(p.name)));
+  box.appendChild(kvRow("Aufgelegt",fdate(p.birth)));box.appendChild(kvRow("Alter",ageText()));
+  box.appendChild(kvRow("Fondsart","Thesaurierend"));box.appendChild(kvRow("Ausschüttung","Erinnerungen"));
+}
+function calcStats(){
+  var E=allEntries(),p=P(),v=BASE0(),hi=v,lo=v,dep=0,out=0,gifts=0,days={};
+  E.forEach(function(e){days[dayOf(e.ts)]=1;if(e.t==="mood")return;v=Math.max(0,v+e.v);if(v>hi)hi=v;if(v<lo)lo=v;if(e.v>0)dep++;else if(e.v<0)out++;if(e.kind==="gift")gifts++});
+  var ks=Object.keys(days).map(Number).sort(function(a,b){return a-b}),best=ks.length?1:0,run=1;
+  for(var i=1;i<ks.length;i++){run=ks[i]===ks[i-1]+1?run+1:1;if(run>best)best=run}
+  return{base:BASE0(),hi:hi,lo:lo,dep:dep,out:out,gifts:gifts,active:ks.length,streak:best};
+}
+function renderStats(){
+  var s=calcStats(),u=U(),box=$("#stats");box.textContent="";
+  [["Startwert",nf.format(s.base)+" "+u],["Allzeithoch",nf.format(s.hi)+" "+u],["Allzeittief",nf.format(s.lo)+" "+u],["Einzahlungen",nf.format(s.dep)],["Rückschläge",nf.format(s.out)],["Komplimente",nf.format(s.gifts)],["Aktive Tage",nf.format(s.active)],["Längste Serie",nf.format(s.streak)+(s.streak===1?" Tag":" Tage")]].forEach(function(r){
+    var c=el("div","sc");c.appendChild(el("span",null,r[0]));c.appendChild(el("b",null,r[1]));box.appendChild(c)});
+}
+/* Bericht */
+function pkey(ts,m){var d=new Date(ts),y=d.getFullYear();return m==="y"?String(y):y+"-Q"+(Math.floor(d.getMonth()/3)+1)}
+function plabel(k){var i=k.indexOf("-Q");return i<0?k:"Q"+k.slice(i+2)+" "+k.slice(0,i)}
+function pshort(k){var i=k.indexOf("-Q");return i<0?k:"Q"+k.slice(i+2)+" "+k.slice(2,4)}
+function periodList(m){
+  var d=new Date(P().birth),y=d.getFullYear(),q=Math.floor(d.getMonth()/3),now=new Date(NOW),ey=now.getFullYear(),eq=Math.floor(now.getMonth()/3),out=[];
+  if(m==="y"){for(var a=y;a<=ey;a++)out.push(String(a));return out}
+  while(y<ey||(y===ey&&q<=eq)){out.push(y+"-Q"+(q+1));q++;if(q>3){q=0;y++}}
+  return out;
+}
+function aggregate(m){
+  var E=allEntries(),A={},keys=periodList(m);
+  keys.forEach(function(k){A[k]={k:k,dep:0,out:0,gift:0,n:0,pos:0,neg:0,tr:{},cn:{},best:null,worst:null}});
+  E.forEach(function(e){var a=A[pkey(e.ts,m)];if(!a)return;a.n++;
+    if(e.t==="mood"){var vv=emoVal(e.emo);if(vv>0)a.pos++;else if(vv<0)a.neg++;return}
+    if(e.v>0){a.dep+=e.v;if(e.kind==="gift")a.gift+=e.v;a.cn[e.cat]=(a.cn[e.cat]||0)+1}else a.out-=e.v;
+    if(e.trait)a.tr[e.trait]=(a.tr[e.trait]||0)+e.v;
+    if(e.v>0&&(!a.best||e.v>a.best.v))a.best=e;if(e.v<0&&(!a.worst||e.v<a.worst.v))a.worst=e;});
+  return keys.map(function(k){var a=A[k];a.net=a.dep-a.out;return a});
+}
+function pctChg(c,p){if(p==null||p===0)return null;return (c-p)/Math.abs(p)*100}
+function renderTable(box,a,pv){
+  box.textContent="";var u=U();
+  [["Einzahlungen",a.dep,pv&&pctChg(a.dep,pv.dep),false],["Rückschläge",a.out,pv&&pctChg(a.out,pv.out),true],["Netto",a.net,pv&&pctChg(a.net,pv.net),false],["Komplimente",a.gift,pv&&pctChg(a.gift,pv.gift),false]].forEach(function(r){
+    var row=el("div","fr");row.appendChild(el("span","fl2",r[0]));
+    row.appendChild(el("b",null,(r[0]==="Netto"?sf.format(r[1]):nf.format(r[1]))+" "+u));
+    var pc=r[2],sp=el("span","fp");
+    if(pc==null||!isFinite(pc)||pc===0)sp.textContent="–";
+    else{var up=pc>0,good=r[3]?!up:up;sp.textContent=(up?"▲ ":"▼ ")+xf.format(Math.abs(pc))+" %";sp.className="fp "+(good?"g":"b")}
+    row.appendChild(sp);box.appendChild(row)});
+}
+function analysis(a,pv,cur){
+  var u=U(),out=[],lab=plabel(a.k);
+  if(!a.n){return[lab+": In diesem Zeitraum gab es keine Einträge."]}
+  var t=lab+": "+a.n+(a.n===1?" Eintrag":" Einträge")+". Eingezahlt wurden "+nf.format(a.dep)+" "+u+", durch Rückschläge gingen "+nf.format(a.out)+" "+u+" ab. Netto ergibt das "+sf.format(a.net)+" "+u+".";
+  var pc=pv?pctChg(a.net,pv.net):null;
+  if(pc!=null&&isFinite(pc)&&pc!==0)t+=" Das sind "+xf.format(Math.abs(pc))+" % "+(pc>0?"mehr":"weniger")+" als im Zeitraum davor.";
+  if(cur)t+=" Der Zeitraum läuft noch.";
+  out.push(t);
+  var tr=Object.keys(a.tr).sort(function(x,y){return a.tr[y]-a.tr[x]}),b="";
+  if(tr.length&&a.tr[tr[0]]>0)b+="Am stärksten gewachsen ist "+tr[0]+" ("+sf.format(a.tr[tr[0]])+" "+u+"). ";
+  var lw=tr[tr.length-1];if(tr.length>1&&a.tr[lw]<0)b+="Geschwächt hat sich "+lw+" ("+sf.format(a.tr[lw])+" "+u+"). ";
+  var cs=Object.keys(a.cn).sort(function(x,y){return a.cn[y]-a.cn[x]});
+  if(cs.length)b+="Der aktivste Bereich war "+CL(cs[0])+" mit "+a.cn[cs[0]]+(a.cn[cs[0]]===1?" Einzahlung.":" Einzahlungen.");
+  if(b)out.push(b.trim());
+  var h="";
+  if(a.best)h+="Größtes Ereignis: „"+(a.best.kind==="gift"?"Kompliment von "+(a.best.from||"einem Freund"):a.best.title).slice(0,60)+"“ mit +"+a.best.v+" "+u+". ";
+  if(a.worst)h+="Größter Rückschlag: „"+a.worst.title.slice(0,60)+"“ mit "+sf.format(a.worst.v)+" "+u+".";
+  if(h)out.push(h.trim());
+  if(a.pos||a.neg)out.push("Gefühle: "+a.pos+" schöne und "+a.neg+" schwere Einträge.");
+  return out;
+}
+function renderReport(){
+  var list=aggregate(repMode),curK=pkey(NOW,repMode);
+  if(!repSel||!list.some(function(a){return a.k===repSel}))repSel=list[list.length-1].k;
+  chipGroup($("#repMode"),["q","y"],function(x){return x==="q"?"Quartalsweise":"Jährlich"},function(){return repMode},function(x){repMode=x;repSel=null;renderReport()});
+  var last=list.slice(-8),mx=1;last.forEach(function(a){if(Math.abs(a.net)>mx)mx=Math.abs(a.net)});
+  var bx=$("#repBars");bx.textContent="";
+  last.forEach(function(a){
+    var b=el("button","bar"+(a.k===repSel?" on":""));b.type="button";b.setAttribute("aria-pressed",String(a.k===repSel));b.setAttribute("aria-label",plabel(a.k)+", Netto "+sf.format(a.net));
+    var col=el("span","bc"),f=el("i",a.net<0?"neg":"");f.style.height=Math.max(4,Math.abs(a.net)/mx*100)+"%";col.appendChild(f);b.appendChild(col);b.appendChild(el("em",null,pshort(a.k)));
+    b.addEventListener("click",function(){repSel=a.k;renderReport()});bx.appendChild(b)});
+  var i=0;list.forEach(function(a,k){if(a.k===repSel)i=k});
+  var a=list[i],pv=i>0?list[i-1]:null;
+  $("#repTitle").textContent=plabel(a.k)+(a.k===curK?" (läuft)":"");
+  renderTable($("#repTable"),a,pv);
+  var tx=$("#repText");tx.textContent="";analysis(a,pv,a.k===curK).forEach(function(t){tx.appendChild(el("p",null,t))});
+}
+function renderFinPrev(){
+  var list=aggregate("q"),a=list[list.length-1],pv=list.length>1?list[list.length-2]:null;
+  $("#finLab").textContent=plabel(a.k)+" · Quartalsweise";
+  renderTable($("#finPrev"),a,pv);
+}
+/* Ereignisse */
+function eventsUp(){
+  var p=P(),n=new Date(NOW),b=new Date(p.birth),out=[],today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  var nb=new Date(n.getFullYear(),b.getMonth(),b.getDate(),12);if(nb<today)nb=new Date(n.getFullYear()+1,b.getMonth(),b.getDate(),12);
+  out.push({ts:nb.getTime(),title:"Geburtstag",sub:"Dein ETF wird "+(nb.getFullYear()-b.getFullYear())+" Jahre alt"});
+  var q=Math.floor(n.getMonth()/3),qe=new Date(n.getFullYear(),q*3+3,0,12);
+  out.push({ts:qe.getTime(),title:"Quartalsbericht Q"+(q+1)+" "+n.getFullYear()+(q===3?" und Jahresbericht":""),sub:"Quartalsende"});
+  return out.sort(function(x,y){return x.ts-y.ts});
+}
+function eventsPast(max){
+  var u=U();
+  return allEntries().filter(function(e){return e.t!=="mood"&&Math.abs(e.v)>=CFG().hl&&e.ts<=NOW}).sort(function(a,b){return b.ts-a.ts}).slice(0,max).map(function(e){
+    return{ts:e.ts,title:e.kind==="gift"?"Kompliment von "+(e.from||"einem Freund"):e.title,sub:(e.v<0?"Rückschlag":"Highlight")+" · "+(e.v<0?"−":"+")+Math.abs(e.v)+" "+u};
+  });
+}
+function evRows(box,items){
+  box.textContent="";
+  items.forEach(function(it){var r=el("div","ev");r.appendChild(dtile(it.ts));var t=el("div","t");t.appendChild(el("b",null,it.title));t.appendChild(el("span",null,rel(it.ts)+" · "+it.sub));r.appendChild(t);box.appendChild(r)});
+}
+function renderEvPrev(){evRows($("#evPrev"),eventsUp())}
+function renderEvents(){
+  var box=$("#evList");box.textContent="";
+  var h=el("h2",null,"Bevorstehend");h.style.marginTop="18px";box.appendChild(h);
+  var up=el("div");evRows(up,eventsUp());box.appendChild(up);
+  var past=eventsPast(6);
+  if(past.length){var h2=el("h2",null,"Zuletzt");box.appendChild(h2);var pb=el("div");evRows(pb,past);box.appendChild(pb)}
+  renderReport();
+}
+/* Verzeichnis */
+function dirItems(){
+  var src=demo?demoDir:Object.keys(dirMap).map(function(k){var x=dirMap[k]||{};return{code:x.code||k,name:x.name,pct:x.pct}});
+  var me=P()&&P().code,q=$("#dirQ").value.trim().toUpperCase();
+  var list=[];
+  src.forEach(function(x){
+    var code=String(x.code||"").toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)||code===me)return;
+    var name=String(x.name||"").slice(0,24)||"Unbekannt",pct=Number(x.pct);if(!isFinite(pct))pct=0;pct=Math.max(-9999,Math.min(9999,pct));
+    if(q&&name.toUpperCase().indexOf(q)<0&&code.indexOf(q)<0&&isinOf(code).indexOf(q)<0)return;
+    list.push({code:code,name:name,pct:pct});
+  });
+  return list.sort(function(a,b){return b.pct-a.pct}).slice(0,24);
+}
+function renderDir(){
+  if(!P())return;
+  var box=$("#dirList"),L=dirItems();box.textContent="";
+  L.forEach(function(x){
+    var b=el("button","uchip");b.type="button";b.appendChild(el("span","ua",x.name.charAt(0).toUpperCase()));b.appendChild(el("b",null,x.name));
+    b.appendChild(el("span","g"+(x.pct<0?" d":""),(x.pct<0?"▼ ":"▲ ")+xf.format(Math.abs(x.pct))+" %"));
+    b.addEventListener("click",function(){giftTarget={code:x.code,name:x.name};go("geschenk")});box.appendChild(b)});
+  var n=$("#dirNote");
+  if(L.length)n.textContent="Veränderung der letzten 30 Tage. Nur ETFs, die sich im Verzeichnis eingetragen haben.";
+  else if(mode!=="db"&&!demo)n.textContent="Das Verzeichnis ist nur mit Speicherung verfügbar.";
+  else n.textContent=$("#dirQ").value.trim()?"Kein Treffer.":"Noch niemand eingetragen. Schalte in den Einstellungen die Sichtbarkeit ein, damit andere dich finden.";
+}
+function scheduleDir(){clearTimeout(dirT);dirT=setTimeout(syncDirectory,2500)}
+function syncDirectory(){
+  if(mode!=="db"||demo||!profile||!profile.pub)return;
+  var s=series(30),v0=s.vals[0],v1=s.vals[s.vals.length-1],pct=v0?Math.round((v1-v0)/v0*1000)/10:0;
+  var key=profile.code+"|"+profile.name+"|"+pct;if(key===lastDir)return;lastDir=key;
+  try{db.doc("directory/"+profile.code).set({code:profile.code,name:profile.name,pct:pct}).then(function(){},function(){lastDir=""})}catch(e){lastDir=""}
+}
+function applyGiftTarget(){
+  $("#giftTitle").textContent=giftTarget?"Bei "+giftTarget.name+" einzahlen":"Bei einem Freund einzahlen";
+  if(giftTarget)$("#gCode").value=giftTarget.code;
+}
+
+/* ---------- Verlauf und Wand ---------- */
+function txRow(e,withDel){
+  var r=el("div","tx");
+  r.appendChild(iconNode(e.kind==="gift"?"kompliment":(e.t==="out"?"out":(e.t==="mood"?"gefuehl":e.cat))));
+  var t=el("div","t");
+  t.appendChild(el("b",null,e.kind==="gift"?"Von "+(e.from||"einem Freund"):(e.t==="mood"?e.emo+(e.title?": "+e.title:""):e.title)));
+  var sub=e.kind==="gift"?"Kompliment":(e.t==="mood"?"Gefühl · Intensität "+e.lv+" von 5":(e.t==="out"?"Rückschlag · "+CL(e.cat):CL(e.cat)));
+  t.appendChild(el("span",null,sub+(e.trait?" · "+e.trait:"")+" · "+fdate(e.ts)));
+  if(e.kind==="gift")t.appendChild(el("p",null,"„"+e.title+"“"));else if(e.note)t.appendChild(el("p",null,e.note));
+  r.appendChild(t);
+  var rt=el("div","r"+(e.v<0?" neg":""),e.t==="mood"?"":(e.v<0?"−":"+")+Math.abs(e.v)+" "+U());
+  if(withDel&&!demo){var b=el("button","del",pendingDel===e.id?"Wirklich?":"Entfernen");b.type="button";
+    b.addEventListener("click",function(){if(pendingDel===e.id){removeEntry(e)}else{pendingDel=e.id;renderLog();setTimeout(function(){if(pendingDel===e.id){pendingDel=null;renderLog()}},4000)}});rt.appendChild(b)}
+  r.appendChild(rt);return r;
+}
+function renderLog(){
+  var fb=$("#logFilter");fb.textContent="";
+  [["alle","Alle"],["own","Von mir"],["gift","Von Freunden"],["out","Rückschläge"],["mood","Gefühle"]].forEach(function(f){
+    var b=el("button","chip",f[1]);b.type="button";b.setAttribute("aria-pressed",String(logFilter===f[0]));
+    b.addEventListener("click",function(){logFilter=f[0];renderLog()});fb.appendChild(b)});
+  var E=allEntries().filter(function(e){return logFilter==="alle"||(logFilter==="own"&&e.kind==="own")||(logFilter==="gift"&&e.kind==="gift")||(logFilter==="out"&&e.t==="out")||(logFilter==="mood"&&e.t==="mood")}).reverse();
+  var box=$("#log");box.textContent="";
+  if(!E.length){box.appendChild(el("p","empty","Hier ist noch nichts."));return}
+  var last="";
+  E.forEach(function(e){var m=new Date(e.ts).toLocaleDateString("de-AT",{month:"long",year:"numeric"});
+    if(m!==last){box.appendChild(el("div","mh",m));last=m}box.appendChild(txRow(e,true))});
+}
+function renderWall(){
+  var box=$("#wall");box.textContent="";
+  var p=P();$("#myCode").textContent=p?p.code:"······";$("#myIsin").textContent=p?isinOf(p.code):"············";
+  var E=allEntries().filter(function(e){return e.kind==="gift"}).reverse();
+  if(!E.length){box.appendChild(el("p","empty","Noch keine Komplimente. Teile deinen Code mit Freunden."));return}
+  E.forEach(function(e){box.appendChild(txRow(e,true))});
+}
+function renderAll(){
+  if(!P())return;
+  renderHead();renderChart();renderComp();renderLog();renderWall();renderInfoPrev();renderStats();renderEvPrev();renderFinPrev();renderDir();
+  if(tab==="informationen")renderInfo();if(tab==="ereignisse")renderEvents();
+  var p=P();
+  if(document.activeElement!==$("#nameIn"))$("#nameIn").value=p.name;
+  if(document.activeElement!==$("#isinIn"))$("#isinIn").value=p.isin?isinOf(p.code):"";
+  if(document.activeElement!==$("#birthIn")){$("#birthIn").value=iso(p.birth);$("#birthIn").max=iso(NOW)}
+  $("#ownDate").min=iso(p.birth);$("#demoOff").hidden=!demo;$("#nameIn").disabled=demo;$("#isinIn").disabled=demo;$("#birthIn").disabled=demo;
+  $("#pubCb").checked=!!(profile&&profile.pub&&!demo);$("#pubCb").disabled=demo||mode!=="db";
+  syncForms();scheduleDir();
+}
+function syncForms(){
+  var r=$("#ownPts"),c=CFG();
+  r.max=c.max;if(Number(r.value)>c.max)r.value=c.max;
+  if(!renderOwnForm.done||(own.trait&&TN().indexOf(own.trait)<0))renderOwnForm();else syncOut();
+}
+/* ---------- Speichern ---------- */
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},2800)}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function lsSet(){try{localStorage.setItem("ich-etf-allgemein",JSON.stringify({profile:profile,own:ownMap,gifts:giftMap}))}catch(e){}}
+function lsGet(){try{return JSON.parse(localStorage.getItem("ich-etf-allgemein")||"{}")}catch(e){return{}}}
+var NOPERM="Speichern nicht erlaubt. Du brauchst die Berechtigung „Mitwirken“ für diese Seite.";
+function persistProfile(){
+  if(mode==="db"){return db.doc(base()+"/profile").set(profile).then(function(){return true},function(){toast(NOPERM);return false})}
+  lsSet();return Promise.resolve(true);
+}
+function saveOwn(data){
+  if(demo){toast("In der Demo wird nichts gespeichert. Lege zuerst deinen ETF an.");return Promise.resolve(false)}
+  var id=newId();ownMap[id]=data;renderAll();
+  if(mode==="db")return db.doc(base()+"/lists/entries/"+id).set(data).then(function(){return true},function(){delete ownMap[id];renderAll();toast(NOPERM);return false});
+  lsSet();return Promise.resolve(true);
+}
+function removeEntry(e){
+  pendingDel=null;
+  if(e.kind==="gift"){delete giftMap[e.id];if(db)db.doc("gifts/"+e.id).delete().then(function(){},function(){toast("Entfernen nicht erlaubt.")})}
+  else{delete ownMap[e.id];if(mode==="db")db.doc(base()+"/lists/entries/"+e.id).delete().then(function(){},function(){toast("Entfernen nicht erlaubt.")});else lsSet()}
+  renderAll();
+}
+
+/* ---------- Formulare ---------- */
+function chipGroup(box,items,labelFn,sel,onPick){
+  box.textContent="";
+  items.forEach(function(it){var b=el("button","chip",labelFn(it));b.type="button";b.setAttribute("aria-pressed",String(sel()===it));
+    b.addEventListener("click",function(){onPick(it);chipGroup(box,items,labelFn,sel,onPick)});box.appendChild(b)});
+}
+var own={kind:"dep",cat:"selfcare",trait:"Gelassenheit",emo:""},gift={trait:"Wärme"};
+var KIND_LB={dep:"Einzahlung",out:"Rückschlag",mood:"Gefühl"};
+function curCat(){return CFG().cats.filter(function(x){return x.id===own.cat})[0]}
+function renderIdeas(){
+  var box=$("#ownIdeas");box.textContent="";
+  var list=own.kind==="out"?OUT_IDEAS:(curCat()?curCat().i:[]);
+  list.forEach(function(t){var b=el("button","chip sm",t);b.type="button";b.addEventListener("click",function(){$("#ownTitle").value=t;$("#ownTitle").focus()});box.appendChild(b)});
+  $("#grpIdeas").hidden=own.kind==="mood"||!list.length;
+}
+function syncOut(){
+  var r=$("#ownPts"),o=$("#ownOut"),out=own.kind==="out";
+  o.textContent=(out?"−":"+")+r.value+" "+U();o.style.color=out?"var(--down)":"";
+  $("#lvOut").textContent=$("#ownLv").value+" von 5";
+  $("#ownHint").textContent=out?"Wie stark hat es dich zurückgeworfen? Ab "+CFG().hl+" "+U()+" erscheint es als Tiefpunkt im Chart. Rückschläge gehören zum Leben und zum Kurs.":"1 = kleiner Moment · "+CFG().max+" = Meilenstein. Ab "+CFG().hl+" "+U()+" wird es ein Highlight.";
+}
+function applyKind(){
+  var k=own.kind,mood=k==="mood";
+  ["#grpCat","#grpTrait","#grpPts"].forEach(function(id){$(id).hidden=mood});
+  $("#grpEmo").hidden=!mood;$("#grpLv").hidden=!mood;
+  $("#ownTitleLb").textContent=mood?"Was ist los? (optional)":(k==="out"?"Was ist passiert?":"Was war es?");
+  $("#ownTitle").placeholder=mood?"z. B. Viel auf einmal":(k==="out"?"z. B. Streit gehabt":"z. B. Spaziergang im ersten Schnee");
+  $("#ownGo").textContent=k==="out"?"Rückschlag festhalten":(mood?"Gefühl festhalten":"Einzahlen");
+  $("#ownLead").textContent=mood?"Halte fest, wie du dich fühlst, auch wenn es schwer ist. Das ändert den Kurs nicht.":(k==="out"?"Auch Negatives gehört dazu. Ein Rückschlag senkt den Kurs und die gewählte Eigenschaft.":"Jeder gute Moment erhöht den Kurs. Wähle den Bereich, beschreibe ihn und gib ihm eine Stärke.");
+  syncOut();renderIdeas();
+}
+function renderOwnForm(){
+  var ids=CFG().cats.map(function(x){return x.id});
+  if(ids.indexOf(own.cat)<0)own.cat=ids[0]||"";
+  if(own.trait&&TN().indexOf(own.trait)<0)own.trait="";
+  chipGroup($("#ownKinds"),["dep","out","mood"],function(k){return KIND_LB[k]},function(){return own.kind},function(k){own.kind=k;applyKind()});
+  chipGroup($("#ownCats"),ids,function(id){return CL(id)},function(){return own.cat},function(c){own.cat=c;renderIdeas()});
+  chipGroup($("#ownTraits"),TN().concat([""]),function(t){return t||"Keine"},function(){return own.trait},function(t){own.trait=t});
+  chipGroup($("#ownEmos"),EMOS.map(function(e){return e[0]}),function(x){return x},function(){return own.emo},function(x){own.emo=x});
+  applyKind();renderOwnForm.done=true;
+}
+$("#ownPts").addEventListener("input",syncOut);
+$("#ownLv").addEventListener("input",syncOut);
+$("#gPts").addEventListener("input",function(){$("#gOut").textContent="+"+this.value+" P"});
+
+$("#fStart").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var name=$("#stName").value.trim(),b=fromIso($("#stBirth").value);
+  if(!name){toast("Wie soll dein ETF heißen?");$("#stName").focus();return}
+  if(!b||b>NOW||b<fromIso("1900-01-01")){toast("Gib dein Geburtsdatum ein.");$("#stBirth").focus();return}
+  profile={name:name,birth:b,code:makeCode(),cfg:defCfg(),bio:"",pub:false};
+  var btn=$("#stGo");btn.disabled=true;
+  persistProfile().then(function(ok){btn.disabled=false;if(!ok){profile=null;return}toast("Dein ETF wurde aufgelegt.");range=0;renderAll();go("uebersicht")});
+});
+$("#stDemo").addEventListener("click",function(){demo=true;range=0;renderRanges();renderAll();go("uebersicht")});
+$("#stGift").addEventListener("click",function(){giftTarget=null;go("geschenk")});
+$("#toGift").addEventListener("click",function(){giftTarget=null;go("geschenk")});
+$("#giftBack").addEventListener("click",function(){go(P()?"freunde":"start")});
+$("#demoOff").addEventListener("click",function(){demo=false;go(profile?"uebersicht":"start")});
+$("#gear").addEventListener("click",function(){go("einstellungen")});
+$("#goInfo").addEventListener("click",function(){go("informationen")});
+$("#goEvents").addEventListener("click",function(){go("ereignisse")});
+$("#goFin").addEventListener("click",function(){go("ereignisse")});
+$("#infoBack").addEventListener("click",function(){go("uebersicht")});
+$("#evBack").addEventListener("click",function(){go("uebersicht")});
+$("#dirQ").addEventListener("input",renderDir);
+var BIO_PROMPTS=[["Wer ich bin","Ich bin "],["Was mir wichtig ist","Mir ist wichtig: "],["Was ich liebe","Ich liebe "],["Was ich vorhabe","Als Nächstes möchte ich "]];
+function bioCount(){$("#bioCount").textContent=$("#bioIn").value.length+" von 1200 Zeichen"}
+(function(){
+  var box=$("#bioChips");
+  BIO_PROMPTS.forEach(function(x){var b=el("button","chip sm",x[0]);b.type="button";b.addEventListener("click",function(){var t=$("#bioIn");t.value+=(t.value&&!/\n$/.test(t.value)?"\n\n":"")+x[1];bioCount();t.focus()});box.appendChild(b)});
+})();
+$("#bioIn").addEventListener("input",bioCount);
+$("#bioEdit").addEventListener("click",function(){$("#bioIn").value=bioText();bioCount();$("#infoRead").hidden=true;$("#bioForm").hidden=false;$("#bioIn").focus()});
+$("#bioCancel").addEventListener("click",function(){$("#bioForm").hidden=true;$("#infoRead").hidden=false});
+$("#bioForm").addEventListener("submit",function(ev){
+  ev.preventDefault();var t=$("#bioIn").value.trim().slice(0,1200);
+  if(demo){demoBio=t}else if(profile){profile.bio=t;persistProfile()}
+  $("#bioForm").hidden=true;$("#infoRead").hidden=false;renderInfo();renderInfoPrev();toast("Gespeichert");
+});
+$("#pubCb").addEventListener("change",function(){
+  if(!profile||demo||mode!=="db")return;
+  profile.pub=this.checked;persistProfile();
+  if(profile.pub){lastDir="";scheduleDir();toast("Du bist jetzt im Verzeichnis sichtbar.")}
+  else{try{db.doc("directory/"+profile.code).delete().then(function(){},function(){})}catch(e){}lastDir="";toast("Du bist nicht mehr im Verzeichnis.")}
+});
+$("#setBack").addEventListener("click",function(){go("uebersicht")});
+
+/* ---------- Einstellungen ---------- */
+function setCfg(c){
+  c=cleanCfg(c);
+  if(demo)demoCfg=c;else if(profile){profile.cfg=c;persistProfile()}
+  renderAll();return c;
+}
+function curCfg(){return JSON.parse(JSON.stringify(CFG()))}
+function renderSetVals(){
+  var c=CFG();
+  if(document.activeElement!==$("#unitIn"))$("#unitIn").value=c.unit;
+  if(document.activeElement!==$("#baseIn"))$("#baseIn").value=c.base;
+  if(document.activeElement!==$("#maxIn"))$("#maxIn").value=c.max;
+  if(document.activeElement!==$("#hlIn"))$("#hlIn").value=c.hl;
+  chipGroup($("#unitChips"),UNITS,function(x){return x},function(){return CFG().unit},function(x){var n=curCfg();n.unit=x;setCfg(n);$("#unitIn").value=x});
+}
+function migrateTrait(oldN,newN){
+  var jobs=[];
+  if(demo){DEMO.forEach(function(e){if(e.trait===oldN)e.trait=newN});return}
+  Object.keys(ownMap).forEach(function(id){var d=ownMap[id];if(d&&d.trait===oldN){d.trait=newN;if(mode==="db")jobs.push(function(){return db.doc(base()+"/lists/entries/"+id).update({trait:newN})})}});
+  Object.keys(giftMap).forEach(function(id){var d=giftMap[id];if(d&&d.trait===oldN){d.trait=newN;if(db)jobs.push(function(){return db.doc("gifts/"+id).update({trait:newN})})}});
+  if(mode!=="db")lsSet();
+  jobs.reduce(function(pr,f){return pr.then(function(){return f()}).then(null,function(){})},Promise.resolve());
+}
+var askDel=null;
+function renderTraitEd(){
+  var box=$("#traitEd");box.textContent="";
+  var tl=CFG().traits;
+  if(!tl.length)box.appendChild(el("p","empty","Noch keine Eigenschaften."));
+  tl.forEach(function(t){
+    var row=el("div","trow");
+    var col=el("input");col.type="color";col.value=t.c;col.setAttribute("aria-label","Farbe "+t.n);
+    col.addEventListener("change",function(){var n=curCfg();n.traits.forEach(function(x){if(x.n===t.n)x.c=col.value});setCfg(n)});
+    var nm=el("input","in");nm.type="text";nm.maxLength=24;nm.value=t.n;nm.setAttribute("aria-label","Name der Eigenschaft");
+    nm.addEventListener("change",function(){
+      var v=nm.value.trim().slice(0,24);
+      if(!v||(v!==t.n&&TN().indexOf(v)>=0)){toast(v?"Diesen Namen gibt es schon.":"Der Name darf nicht leer sein.");nm.value=t.n;return}
+      if(v===t.n)return;
+      var n=curCfg();n.traits.forEach(function(x){if(x.n===t.n)x.n=v});migrateTrait(t.n,v);setCfg(n);renderTraitEd();
+    });
+    var st=el("input","in");st.type="number";st.inputMode="numeric";st.min=0;st.max=10000;st.value=t.s;st.setAttribute("aria-label","Startgewicht "+t.n);
+    st.addEventListener("change",function(){var n=curCfg();n.traits.forEach(function(x){if(x.n===t.n)x.s=clampN(st.value,0,10000,0)});setCfg(n);renderTraitEd()});
+    var del=el("button","x",askDel===t.n?"Sicher?":"Löschen");del.type="button";if(askDel===t.n)del.className="x ask";
+    del.addEventListener("click",function(){
+      if(askDel===t.n){askDel=null;var n=curCfg();n.traits=n.traits.filter(function(x){return x.n!==t.n});migrateTrait(t.n,"");setCfg(n);renderTraitEd();toast("Eigenschaft gelöscht. Einzahlungen bleiben erhalten.")}
+      else{askDel=t.n;renderTraitEd();setTimeout(function(){if(askDel===t.n){askDel=null;renderTraitEd()}},4000)}
+    });
+    row.appendChild(col);row.appendChild(nm);row.appendChild(st);row.appendChild(del);box.appendChild(row);
+  });
+  $("#traitAdd").disabled=tl.length>=12;
+}
+var askCat=null,askCatReset=false;
+function renderCatEd(){
+  var box=$("#catEd");box.textContent="";
+  var cs=CFG().cats;
+  if(!cs.length)box.appendChild(el("p","empty","Noch keine Bereiche."));
+  cs.forEach(function(c){
+    var row=el("div","crow"),top=el("div","t2");
+    var nm=el("input","in");nm.type="text";nm.maxLength=24;nm.value=c.n;nm.setAttribute("aria-label","Name des Bereichs");
+    nm.addEventListener("change",function(){var v=nm.value.trim().slice(0,24);if(!v){toast("Der Name darf nicht leer sein.");nm.value=c.n;return}var n=curCfg();n.cats.forEach(function(x){if(x.id===c.id)x.n=v});setCfg(n)});
+    var del=el("button","x",askCat===c.id?"Sicher?":"Löschen");del.type="button";if(askCat===c.id)del.className="x ask";
+    del.addEventListener("click",function(){
+      if(askCat===c.id){askCat=null;var n=curCfg();n.cats=n.cats.filter(function(x){return x.id!==c.id});setCfg(n);renderCatEd();toast("Bereich gelöscht. Einzahlungen bleiben erhalten.")}
+      else{askCat=c.id;renderCatEd();setTimeout(function(){if(askCat===c.id){askCat=null;renderCatEd()}},4000)}
+    });
+    top.appendChild(nm);top.appendChild(del);row.appendChild(top);
+    var id=el("input","in");id.type="text";id.value=c.i.join(", ");id.placeholder="Ideen, durch Komma getrennt";id.setAttribute("aria-label","Ideen für "+c.n);
+    id.addEventListener("change",function(){var l=id.value.split(/[,;\n]/).map(function(t){return t.trim()}).filter(Boolean).slice(0,12);var n=curCfg();n.cats.forEach(function(x){if(x.id===c.id)x.i=l});setCfg(n);renderCatEd()});
+    row.appendChild(id);box.appendChild(row);
+  });
+  $("#catAdd").disabled=cs.length>=12;
+}
+$("#catAdd").addEventListener("click",function(){
+  var n=curCfg();if(n.cats.length>=12)return;
+  var k=n.cats.length+1,name="Neuer Bereich",names=n.cats.map(function(x){return x.n});while(names.indexOf(name)>=0){k++;name="Neuer Bereich "+k}
+  n.cats.push({id:"c"+Math.random().toString(36).slice(2,9),n:name,i:[]});setCfg(n);renderCatEd();
+});
+$("#catReset").addEventListener("click",function(){
+  var b=this;
+  if(askCatReset){askCatReset=false;b.textContent="Auf Standard zurücksetzen";var n=curCfg();n.cats=defCfg().cats;setCfg(n);renderCatEd();toast("Standard-Bereiche wiederhergestellt.")}
+  else{askCatReset=true;b.textContent="Wirklich zurücksetzen?";setTimeout(function(){if(askCatReset){askCatReset=false;b.textContent="Auf Standard zurücksetzen"}},4000)}
+});
+function themeGet(){try{var m=localStorage.getItem("ich-etf-theme");if(m==="light"||m==="dark"||m==="system")return m}catch(e){}return themeCur||"dark"}
+var themeCur="dark";
+function themeSet(m){themeCur=m;try{localStorage.setItem("ich-etf-theme",m)}catch(e){}var r=document.documentElement;if(m==="system")r.removeAttribute("data-mode");else r.setAttribute("data-mode",m)}
+function renderTheme(){themeCur=themeGet();chipGroup($("#themeChips"),["light","dark","system"],function(x){return{light:"Hell",dark:"Dunkel",system:"System"}[x]},function(){return themeCur},function(x){themeSet(x)})}
+function renderSettings(){renderTheme();renderStor();renderSetVals();renderTraitEd();renderCatEd();$("#demoOff").hidden=!demo}
+$("#unitIn").addEventListener("change",function(){var n=curCfg();n.unit=this.value.trim()||"P";setCfg(n);this.value=CFG().unit;renderSetVals()});
+$("#baseIn").addEventListener("change",function(){var n=curCfg();n.base=this.value;setCfg(n);this.value=CFG().base;renderSetVals()});
+$("#maxIn").addEventListener("change",function(){var n=curCfg();n.max=this.value;setCfg(n);this.value=CFG().max;renderSetVals()});
+$("#hlIn").addEventListener("change",function(){var n=curCfg();n.hl=this.value;setCfg(n);this.value=CFG().hl;renderSetVals()});
+$("#traitAdd").addEventListener("click",function(){
+  var n=curCfg();if(n.traits.length>=12)return;
+  var k=n.traits.length+1,name="Neue Eigenschaft";while(TN().indexOf(name)>=0){k++;name="Neue Eigenschaft "+k}
+  n.traits.push({n:name,c:PALETTE[n.traits.length%PALETTE.length],s:0});setCfg(n);renderTraitEd();
+});
+var askReset=false;
+$("#traitReset").addEventListener("click",function(){
+  var b=this;
+  if(askReset){askReset=false;b.textContent="Auf Standard zurücksetzen";var n=curCfg();n.traits=defCfg().traits;setCfg(n);renderTraitEd();toast("Standard-Eigenschaften wiederhergestellt.")}
+  else{askReset=true;b.textContent="Wirklich zurücksetzen?";setTimeout(function(){if(askReset){askReset=false;b.textContent="Auf Standard zurücksetzen"}},4000)}
+});
+$("#fOwn").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var k=own.kind,title=$("#ownTitle").value.trim();
+  if(k==="mood"){if(!own.emo){toast("Wähle ein Gefühl.");return}}
+  else if(!title){toast("Schreib kurz, was es war.");$("#ownTitle").focus();return}
+  var ts=fromIso($("#ownDate").value||iso(NOW));if(!(ts>0)||ts>NOW)ts=NOW;
+  if(profile&&ts<profile.birth)ts=profile.birth;
+  var pts=Number($("#ownPts").value),btn=$("#ownGo"),note=$("#ownNote").value.trim(),data;
+  if(k==="mood")data={kind:"own",t:"mood",emo:own.emo,lv:Number($("#ownLv").value),title:title,note:note,ts:ts,pts:0};
+  else data={kind:"own",t:k,cat:own.cat,title:title,note:note,trait:own.trait,pts:pts,ts:ts};
+  btn.disabled=true;
+  saveOwn(data).then(function(ok){
+    btn.disabled=false;if(!ok)return;
+    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);
+    toast(k==="mood"?"Gefühl festgehalten":(k==="out"?"Festgehalten: −"+pts+" "+U():"Eingezahlt: +"+pts+" "+U()+" in "+CL(own.cat)));go("uebersicht");
+  });
+});
+$("#fGift").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var code=codeFromInput($("#gCode").value),name=$("#gName").value.trim(),text=$("#gText").value.trim();
+  if(!code){toast("Gib eine gültige WKN (6 Zeichen) oder ISIN ein.");$("#gCode").focus();return}
+  if(!name){toast("Wie heißt du?");$("#gName").focus();return}
+  if(!text){toast("Schreib etwas Liebes.");$("#gText").focus();return}
+  if(mode!=="db"){toast(storGet()==="geraet"?"Im Modus „Nur dieses Gerät“ ist Einzahlen per Code nicht möglich.":"Zum Einzahlen musst du angemeldet sein.");return}
+  var gts=fromIso($("#gDate").value||iso(NOW));if(!(gts>0)||gts>=NOW||iso(gts)===iso(NOW))gts=NOW;
+  var pts=Number($("#gPts").value),btn=$("#gGo");btn.disabled=true;
+  db.doc("gifts/"+newId()).set({code:code,from:name,title:text,trait:gift.trait,pts:pts,ts:gts}).then(function(){
+    btn.disabled=false;$("#gText").value="";$("#gDate").value=iso(NOW);toast("Danke, "+name+"! +"+pts+" P eingezahlt")
+  },function(){btn.disabled=false;toast(NOPERM)});
+});
+$("#nameIn").addEventListener("change",function(){if(!profile)return;profile.name=this.value.trim().slice(0,24)||"Ich";renderHead();persistProfile()});
+$("#isinIn").addEventListener("change",function(){
+  if(!profile)return;var raw=this.value.trim();
+  if(!raw){profile.isin="";persistProfile().then(function(){renderAll();toast("Standard-ISIN gesetzt")});return}
+  var v=cleanIsin(raw);
+  if(!v){toast("Bitte 2 Buchstaben und 9 Zeichen eingeben, z. B. ZZ0MIA2026X.");this.value=profile.isin?isinOf(profile.code):"";return}
+  profile.isin=v;this.value=isinOf(profile.code);persistProfile().then(function(){renderAll();toast("ISIN gespeichert")});
+});
+$("#birthIn").addEventListener("change",function(){if(!profile)return;var b=fromIso(this.value);if(!b||b>NOW||b<fromIso("1900-01-01")){toast("Das Datum ist ungültig.");this.value=iso(profile.birth);return}profile.birth=b;persistProfile().then(function(){renderAll()})});
+$("#copyCode").addEventListener("click",function(){
+  var c=P()&&P().code;if(!c)return;
+  try{navigator.clipboard.writeText(c).then(function(){toast("Code kopiert")},function(){toast("Code: "+c)})}catch(e){toast("Code: "+c)}
+});
+
+/* ---------- Ansichten ---------- */
+var MAIN=["uebersicht","einzahlen","verlauf","freunde"],NEEDP=MAIN.concat(["einstellungen","informationen","ereignisse"]),VIEWS=NEEDP.concat(["start","geschenk","laden"]);
+function go(v){
+  if(VIEWS.indexOf(v)<0)v="uebersicht";
+  if(mode==="laden"){v="laden"}
+  else if(NEEDP.indexOf(v)>=0&&!(profile||demo))v="start";
+  else if(v==="laden")v=(profile||demo)?"uebersicht":"start";
+  tab=v;
+  VIEWS.forEach(function(n){$("#v-"+n).classList.toggle("on",n===v)});
+  document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.v===v||(v==="geschenk"&&b.dataset.v==="freunde")||((v==="informationen"||v==="ereignisse")&&b.dataset.v==="uebersicht"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  $("#nav").hidden=!(profile||demo);$("#gear").hidden=!(profile||demo);if(v==="einstellungen")renderSettings();if(v==="start")renderOffer();if(v==="einzahlen")renderOwnForm();if(v==="informationen"){renderInfo();$("#bioForm").hidden=true;$("#infoRead").hidden=false}if(v==="ereignisse")renderEvents();if(v==="geschenk")applyGiftTarget();
+  try{if(v!=="laden"&&location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}
+  window.scrollTo(0,0);if(v==="uebersicht")renderChart();
+}
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.v)})});
+window.addEventListener("hashchange",function(){go(location.hash.slice(1))});
+var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(tab==="uebersicht")renderChart()},150)});
+
+/* ---------- Start ---------- */
+function setSync(m){var s=$("#sync");s.textContent=m==="db"?"Privat gespeichert":(m==="lokal"?"Auf diesem Gerät":"Lädt");s.className="pill"+(m==="db"?" live":"")}
+function boot(){
+  if(booted)return;booted=true;
+  renderOwnForm();renderRanges();
+  chipGroup($("#gTraits"),GIFT_TRAITS,function(t){return t},function(){return gift.trait},function(t){gift.trait=t});
+  $("#ownDate").value=iso(NOW);$("#ownDate").max=iso(NOW);$("#gDate").value=iso(NOW);$("#gDate").max=iso(NOW);
+  [["#ownDateChips","#ownDate"],["#gDateChips","#gDate"]].forEach(function(x){[["Heute",0],["Gestern",1],["Vor einer Woche",7]].forEach(function(d){var b=el("button","chip sm",d[0]);b.type="button";b.addEventListener("click",function(){$(x[1]).value=iso(NOW-d[1]*DAY)});$(x[0]).appendChild(b)})});$("#stBirth").max=iso(NOW);
+  var h=location.hash.slice(1);
+  renderAll();
+  go(h==="geschenk"?"geschenk":(profile?(NEEDP.indexOf(h)>=0?h:"uebersicht"):"start"));
+}
+function startLocal(){
+  if(mode!=="laden")return;
+  mode="lokal";setSync("lokal");
+  var l=lsGet();profile=cleanProfile(l.profile);ownMap=(l.own&&typeof l.own==="object")?l.own:{};giftMap=(l.gifts&&typeof l.gifts==="object")?l.gifts:{};
+  boot();
+}
+
+/* ---------- Speicherort, Export, Import ---------- */
+var STOR_KEY="ich-etf-storage",dbAvail=false,pendingImp=null;
+var dl={save:function(r){return new Promise(function(res,rej){try{var b=new Blob([r.data],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);res({status:"saved"})}catch(e){rej({code:"unavailable"})}})}};
+function storGet(){try{return localStorage.getItem(STOR_KEY)==="geraet"?"geraet":"konto"}catch(e){return"konto"}}
+function storSet(v){try{localStorage.setItem(STOR_KEY,v)}catch(e){}}
+function renderStor(){
+  var box=$("#storChips");if(!box)return;box.hidden=true;$("#storHint").textContent="Deine Einträge liegen nur auf diesem Gerät, in diesem Browser. Löschst du die Browserdaten oder die App, sind sie weg. Sichere sie deshalb ab und zu als Datei, damit du sie auf ein neues Gerät mitnehmen kannst.";$("#expBtn").hidden=false;return;box.textContent="";
+  var cur=(mode==="db")?"konto":"geraet",avail=dbAvail||mode==="db";
+  [["konto","Konto"],["geraet","Nur dieses Gerät"]].forEach(function(x){
+    var b=el("button","chip",x[1]);b.type="button";b.setAttribute("aria-pressed",String(cur===x[0]));
+    if(x[0]==="konto"&&!avail){b.disabled=true;b.style.opacity=".45"}
+    b.addEventListener("click",function(){setStorage(x[0])});box.appendChild(b)});
+  var h;
+  if(mode==="db")h="Deine Einträge liegen in deinem privaten Konto-Speicher und sind auf jedem Gerät da, auf dem du angemeldet bist. Freunde können per Code einzahlen.";
+  else if(storGet()==="geraet")h="Deine Einträge bleiben nur in diesem Browser auf diesem Gerät. Löschst du die Browserdaten, sind sie weg, also sichere sie regelmäßig als Datei. Freunde können dann nicht per Code einzahlen."+(avail?"":" „Konto“ ist nur verfügbar, wenn du angemeldet bist.");
+  else h="Du bist nicht angemeldet, deshalb liegen deine Einträge nur in diesem Browser. Löschst du die Browserdaten, sind sie weg, also sichere sie regelmäßig als Datei.";
+  $("#storHint").textContent=h;
+  $("#expBtn").hidden=!dl;
+}
+function setStorage(v){
+  if(demo){toast("In der Demo nicht möglich.");return}
+  if(v==="geraet"){
+    if(mode==="db"&&profile)lsSet();
+    storSet("geraet");toast("Ab jetzt nur auf diesem Gerät. Lädt neu …");setTimeout(function(){location.reload()},700);
+  }else{
+    if(!(dbAvail||mode==="db")){toast("Dafür musst du angemeldet sein.");return}
+    if(mode==="db")return;
+    storSet("konto");toast("Wechselt zum Konto. Lädt neu …");setTimeout(function(){location.reload()},700);
+  }
+}
+function backupJson(){return JSON.stringify({app:"ich-etf",v:1,exported:Date.now(),profile:profile,entries:ownMap,gifts:giftMap},null,1)}
+function slugName(){return String(profile&&profile.name||"etf").replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g,"-").replace(/^-+|-+$/g,"").slice(0,20)||"etf"}
+function normBackup(prof,ownRaw,giftRaw){
+  var p=cleanProfile(prof);if(!p)return null;
+  var own={},gifts={},n=0;
+  if(ownRaw&&typeof ownRaw==="object")Object.keys(ownRaw).slice(0,5000).forEach(function(id){
+    if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))return;var c=clean(ownRaw[id],"own");if(!c)return;
+    delete c.kind;own[id]=c;n++});
+  if(giftRaw&&typeof giftRaw==="object")Object.keys(giftRaw).slice(0,5000).forEach(function(id){
+    if(!/^[A-Za-z0-9_-]{1,40}$/.test(id))return;var g=giftRaw[id];if(!g||typeof g!=="object")return;
+    var c=clean(g,"gift");if(!c)return;
+    gifts[id]={code:p.code,from:c.from,title:c.title,trait:c.trait,pts:c.pts,ts:c.ts};n++});
+  return{profile:p,own:own,gifts:gifts,n:n};
+}
+function parseBackup(text){
+  var o;try{o=JSON.parse(String(text).trim())}catch(e){return null}
+  if(!o||o.app!=="ich-etf"||!o.profile)return null;
+  return normBackup(o.profile,o.entries,o.gifts);
+}
+function applyImport(n){
+  function done(fails){
+    renderAll();go("uebersicht");
+    toast(fails?("Wiederhergestellt, "+fails+" Einträge konnten nicht gespeichert werden."):("Wiederhergestellt: "+n.n+" Einträge"));
+    return true;
+  }
+  function merge(){profile=n.profile;Object.keys(n.own).forEach(function(id){ownMap[id]=n.own[id]});Object.keys(n.gifts).forEach(function(id){giftMap[id]=n.gifts[id]})}
+  if(mode!=="db"){merge();lsSet();return Promise.resolve(done(0))}
+  return db.doc(base()+"/profile").set(n.profile).then(function(){
+    merge();
+    var jobs=[];
+    Object.keys(n.own).forEach(function(id){jobs.push(function(){return db.doc(base()+"/lists/entries/"+id).set(n.own[id])})});
+    Object.keys(n.gifts).forEach(function(id){jobs.push(function(){return db.doc("gifts/"+id).set(n.gifts[id])})});
+    var fails=0;
+    function run(i){if(i>=jobs.length)return Promise.resolve();return Promise.all(jobs.slice(i,i+8).map(function(j){return j().then(function(){},function(){fails++})})).then(function(){return run(i+8)})}
+    toast("Stelle wieder her …");
+    return run(0).then(function(){return done(fails)});
+  },function(){toast(NOPERM);return false});
+}
+function handleBackupText(text){
+  var n=parseBackup(text);
+  if(!n){toast("Das ist keine gültige Ich-ETF-Sicherung.");return}
+  if(profile&&!demo){
+    pendingImp=n;$("#impConfTxt").textContent="Sicherung von „"+n.profile.name+"“ mit "+n.n+" Einträgen. Dein aktuelles Profil wird ersetzt, Einträge werden zusammengeführt.";
+    $("#impConfirm").hidden=false;return;
+  }
+  demo=false;applyImport(n);
+}
+function renderOffer(){
+  var box=$("#localOffer");if(!box)return;
+  var l=lsGet(),lp=cleanProfile(l.profile),show=mode==="db"&&!profile&&!!lp;
+  box.hidden=!show;if(show)$("#offerTxt").textContent="Auf diesem Gerät liegt noch ein lokaler ETF „"+lp.name+"“. Möchtest du ihn in dein Konto übernehmen?";
+}
+$("#adoptBtn").addEventListener("click",function(){
+  var l=lsGet(),n=normBackup(l.profile,l.own,l.gifts);if(!n){toast("Keine lokalen Daten gefunden.");return}
+  this.disabled=true;var b=this;applyImport(n).then(function(){b.disabled=false});
+});
+$("#expBtn").addEventListener("click",function(){
+  if(!profile||demo){toast("Es gibt noch nichts zu sichern.");return}
+  if(!dl){toast("Dateien speichern geht hier nicht. Nutze „Sicherung kopieren“.");return}
+  dl.save({filename:"ich-etf-"+slugName()+"-"+iso(NOW)+".json",data:backupJson()}).then(function(){toast("Sicherung gespeichert")},function(e){
+    var c=e&&e.code;if(c==="declined")return;
+    toast(c==="host_unavailable"||c==="unavailable"?"Dateien speichern geht hier nicht. Nutze „Sicherung kopieren“.":"Speichern hat nicht geklappt.");
+  });
+});
+$("#expCopy").addEventListener("click",function(){
+  if(!profile||demo){toast("Es gibt noch nichts zu sichern.");return}
+  var t=backupJson(),ta=$("#expTxt");
+  function fallback(){ta.hidden=false;ta.value=t;ta.focus();ta.select();toast("Text markiert. Bitte selbst kopieren.")}
+  try{navigator.clipboard.writeText(t).then(function(){toast("Sicherung kopiert. Füg sie z. B. in eine Notiz ein.")},fallback)}catch(e){fallback()}
+});
+$("#impBtn").addEventListener("click",function(){$("#impFile").click()});
+$("#stImport").addEventListener("click",function(){$("#impFile").click()});
+$("#impFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];this.value="";if(!f)return;
+  if(f.size>5e6){toast("Die Datei ist zu groß.");return}
+  var r=new FileReader();r.onload=function(){handleBackupText(r.result)};r.onerror=function(){toast("Datei konnte nicht gelesen werden.")};r.readAsText(f);
+});
+$("#impTxtGo").addEventListener("click",function(){var t=$("#impTxt").value;if(!t.trim()){toast("Füg zuerst den Text ein.");return}handleBackupText(t);$("#impTxt").value=""});
+$("#impYes").addEventListener("click",function(){var n=pendingImp;pendingImp=null;$("#impConfirm").hidden=true;if(n)applyImport(n)});
+$("#impNo").addEventListener("click",function(){pendingImp=null;$("#impConfirm").hidden=true});
+
+var timer=setTimeout(startLocal,10000);
+(function(){
+  var cl;try{cl=null}catch(e){cl=null}
+  if(!cl){clearTimeout(timer);startLocal();return}
+  var devOnly=storGet()==="geraet";
+  if(devOnly){clearTimeout(timer);startLocal()}
+  try{cl.use("downloads").then(function(x){dl=x||null;renderStor()},function(){})}catch(e){}
+  Promise.all([cl.use("db"),cl.use("user")]).then(function(r){
+    var d=r[0],u=r[1];
+    if(devOnly){if(d&&u)return Promise.resolve(u.id()).then(function(id){dbAvail=!!id;renderStor()});return}
+    if(mode!=="laden")return;
+    if(!d||!u){clearTimeout(timer);startLocal();return}
+    return Promise.resolve(u.id()).then(function(id){
+      if(mode!=="laden")return;
+      if(!id){clearTimeout(timer);startLocal();return}
+      db=d;uid=String(id);dbAvail=true;
+      var gotProfile=false,subGifts=null;
+      function subscribeGifts(code){
+        if(subGifts){try{subGifts()}catch(e){}subGifts=null}
+        if(!code)return;
+        function cb(snap){var m={};snap.docs.forEach(function(x){var v=x.data();if(v&&String(v.code||"").toUpperCase()===code)m[x.id]=v});giftMap=m;renderAll()}
+        try{subGifts=d.collection("gifts").where("code","==",code).onSnapshot(cb,function(){})}
+        catch(e){try{subGifts=d.collection("gifts").onSnapshot(cb,function(){})}catch(e2){}}
+      }
+      d.doc(base()+"/profile").onSnapshot(function(snap){
+        var fromCache=snap.metadata&&snap.metadata.fromCache;
+        if(snap.exists){profile=cleanProfile(snap.data());gotProfile=true}
+        else if(!fromCache){profile=null;gotProfile=true}
+        if(gotProfile&&mode==="laden"){clearTimeout(timer);mode="db";setSync("db");boot()}
+        else if(gotProfile)renderAll();
+        if(profile&&!demo)subscribeGifts(profile.code);
+        if(mode==="db"&&!profile&&!demo&&NEEDP.indexOf(tab)>=0)go("start");
+      },function(){clearTimeout(timer);startLocal()});
+      d.collection(base()+"/lists/entries").onSnapshot(function(snap){
+        var m={};snap.docs.forEach(function(x){m[x.id]=x.data()});ownMap=m;renderAll();
+      },function(){});
+      try{d.collection("directory").onSnapshot(function(snap){var m={};snap.docs.forEach(function(x){m[x.id]=x.data()});dirMap=m;renderDir()},function(){})}catch(e){}
+      /* Profil mit gespeicherter Code-Prüfung: fehlender Code wird beim Laden ergänzt */
+    });
+  },function(){clearTimeout(timer);startLocal()});
+})();
+})();
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
