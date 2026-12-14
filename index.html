@@ -401,7 +401,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
   <p class="sub" id="ownLead"></p>
   <div class="chips" id="ownKinds"></div>
   <form id="fOwn" novalidate>
-    <div class="field" id="grpEmo" hidden><span class="lb">Wie fühlst du dich?</span><div class="chips" id="ownEmos"></div></div>
+    <div class="field" id="grpEmo" hidden><span class="lb">Wie fühlst du dich?</span><div class="chips" id="emoCore"></div><div class="chips" id="emoMid" style="margin-top:10px"></div><div class="chips" id="emoOut" style="margin-top:10px"></div><p class="hint" id="emoSel"></p></div>
     <div class="field" id="grpLv" hidden><label for="ownLv">Intensität</label>
       <div class="amt"><input type="range" id="ownLv" min="1" max="5" value="3"><output id="lvOut" for="ownLv">3 von 5</output></div>
       <p class="hint">Nur du siehst diesen Eintrag. Er verändert den Kurs nicht.</p></div>
@@ -513,7 +513,19 @@ var DEF_CATS=[
 ["alltag","Alltag",["Geputzt","Aufgeräumt","Wäsche gemacht","Erledigung abgehakt"]]];
 var OUT_IDEAS=["Streit gehabt","Aufgeschoben","Zu wenig geschlafen","Fehler passiert","Absage bekommen","Ungesund gegessen","Sport ausgelassen","Zu viel Zeit am Handy"];
 var EMOS=[["Freude",1],["Dankbarkeit",1],["Stolz",1],["Ruhe",1],["Liebe",1],["Hoffnung",1],["Müdigkeit",0],["Langeweile",0],["Stress",-1],["Traurigkeit",-1],["Wut",-1],["Angst",-1],["Erschöpfung",-1],["Einsamkeit",-1],["Überforderung",-1]];
-function emoVal(n){for(var i=0;i<EMOS.length;i++)if(EMOS[i][0]===n)return EMOS[i][1];return 0}
+var EMO_WHEEL=[
+{n:"Glücklich",v:1,c:"#c9a13b",m:[["Zufrieden","Ruhig","Geborgen","Erfüllt"],["Erfreut","Froh","Begeistert","Überglücklich"],["Verspielt","Amüsiert","Unbeschwert","Schelmisch"],["Dankbar","Erkenntlich","Gerührt","Wertschätzend"],["Stolz","Selbstsicher","Erfolgreich","Angekommen"]]},
+{n:"Traurig",v:-1,c:"#6f9bb0",m:[["Einsam","Isoliert","Heimwehkrank","Abgeschnitten"],["Enttäuscht","Ernüchtert","Entmutigt","Niedergeschlagen"],["Kummervoll","Untröstlich","Trauernd","Wehmütig"],["Reuevoll","Zerknirscht","Bedauernd","Betrübt"]]},
+{n:"Ängstlich",v:-1,c:"#8a76b5",m:[["Besorgt","Beunruhigt","Nervös","Bang"],["Bedroht","Eingeschüchtert","Alarmiert","Panisch"],["Unsicher","Zweifelnd","Schutzlos","Verletzlich"]]},
+{n:"Wütend",v:-1,c:"#d0705f",m:[["Verbittert","Neidisch","Eifersüchtig","Nachtragend"],["Gekränkt","Aufgebracht","Empört","Beleidigt"],["Frustriert","Gereizt","Entnervt","Ungeduldig"]]},
+{n:"Überrascht",v:0,c:"#7e8493",m:[["Erstaunt","Ehrfürchtig","Verblüfft","Geblendet"],["Erschrocken","Aufgeschreckt","Fassungslos","Erschüttert"],["Verwirrt","Ratlos","Perplex","Verstört"]]},
+{n:"Angewidert",v:-1,c:"#8a9a74",m:[["Abgestoßen","Angeekelt","Übel","Flau"],["Missbilligend","Entsetzt","Bestürzt","Schockiert"]]}
+];
+var EMO_MORE=[["Freude",1],["Dankbarkeit",1],["Stolz",1],["Ruhe",1],["Liebe",1],["Hoffnung",1],["Müdigkeit",0],["Langeweile",0],["Stress",-1],["Traurigkeit",-1],["Wut",-1],["Angst",-1],["Erschöpfung",-1],["Einsamkeit",-1],["Überforderung",-1]];
+function emoVal(n){
+  for(var i=0;i<EMOS.length;i++)if(EMOS[i][0]===n)return EMOS[i][1];
+  for(var a=0;a<EMO_WHEEL.length;a++){var w=EMO_WHEEL[a];if(w.n===n)return w.v;for(var b=0;b<w.m.length;b++)if(w.m[b].indexOf(n)>=0)return w.v}
+  return 0}
 
 var DEF_TRAITS=[["Neugier","#4cc3ff"],["Humor","#ffb84d"],["Durchhaltevermögen","#22d489"],["Loyalität","#9b8cff"],["Kreativität","#ff7aa8"],["Gelassenheit","#6ee7e0"],["Wärme","#ff8f5a"],["Karriere","#c8d65a"]];
 var GIFT_TRAITS=DEF_TRAITS.map(function(t){return t[0]});
@@ -1083,6 +1095,32 @@ function applyKind(){
   $("#ownLead").textContent=mood?"Halte fest, wie du dich fühlst, auch wenn es schwer ist. Das ändert den Kurs nicht.":(k==="out"?"Auch Negatives gehört dazu. Ein Rückschlag senkt den Kurs und die gewählte Eigenschaft.":"Jeder gute Moment erhöht den Kurs. Wähle den Bereich, beschreibe ihn und gib ihm eine Stärke.");
   syncOut();renderIdeas();
 }
+var emoCore="",emoMid="";
+function emoChip(label,on,color,small,fn){
+  var b=el("button","chip"+(small?" sm":""));b.type="button";b.setAttribute("aria-pressed",String(on));
+  if(color){var d=el("span");d.style.cssText="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:"+color;b.appendChild(d)}
+  b.appendChild(document.createTextNode(label));b.addEventListener("click",fn);return b;
+}
+function renderEmoPick(){
+  var core=$("#emoCore"),mid=$("#emoMid"),out=$("#emoOut");if(!core)return;
+  core.textContent="";mid.textContent="";out.textContent="";
+  EMO_WHEEL.forEach(function(w){core.appendChild(emoChip(w.n,emoCore===w.n,w.c,false,function(){
+    if(emoCore===w.n&&own.emo===w.n){emoCore="";emoMid="";own.emo=""}else{emoCore=w.n;emoMid="";own.emo=w.n}renderEmoPick()}))});
+  core.appendChild(emoChip("Weitere",emoCore==="*",null,false,function(){emoCore=(emoCore==="*")?"":"*";emoMid="";own.emo="";renderEmoPick()}));
+  if(emoCore==="*"){
+    EMO_MORE.forEach(function(e){mid.appendChild(emoChip(e[0],own.emo===e[0],null,true,function(){own.emo=(own.emo===e[0])?"":e[0];renderEmoPick()}))});
+  }else if(emoCore){
+    var w=EMO_WHEEL.filter(function(x){return x.n===emoCore})[0];
+    if(w){
+      w.m.forEach(function(m){mid.appendChild(emoChip(m[0],emoMid===m[0],w.c,true,function(){
+        if(emoMid===m[0]&&own.emo===m[0]){emoMid="";own.emo=w.n}else{emoMid=m[0];own.emo=m[0]}renderEmoPick()}))});
+      var mm=w.m.filter(function(m){return m[0]===emoMid})[0];
+      if(mm)mm.slice(1).forEach(function(o){out.appendChild(emoChip(o,own.emo===o,w.c,true,function(){own.emo=(own.emo===o)?emoMid:o;renderEmoPick()}))});
+    }
+  }
+  var path=own.emo?[emoCore&&emoCore!=="*"?emoCore:"",emoMid,own.emo].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(" › "):"";
+  $("#emoSel").textContent=path?("Gewählt: "+path):"Tippe zuerst auf ein Grundgefühl und dann auf ein genaueres.";
+}
 function renderOwnForm(){
   var ids=CFG().cats.map(function(x){return x.id});
   if(ids.indexOf(own.cat)<0)own.cat=ids[0]||"";
@@ -1090,7 +1128,7 @@ function renderOwnForm(){
   chipGroup($("#ownKinds"),["dep","out","mood"],function(k){return KIND_LB[k]},function(){return own.kind},function(k){own.kind=k;applyKind()});
   chipGroup($("#ownCats"),ids,function(id){return CL(id)},function(){return own.cat},function(c){own.cat=c;renderIdeas()});
   chipGroup($("#ownTraits"),TN().concat([""]),function(t){return t||"Keine"},function(){return own.trait},function(t){own.trait=t});
-  chipGroup($("#ownEmos"),EMOS.map(function(e){return e[0]}),function(x){return x},function(){return own.emo},function(x){own.emo=x});
+  renderEmoPick();
   applyKind();renderOwnForm.done=true;
 }
 $("#ownPts").addEventListener("input",syncOut);
@@ -1254,7 +1292,7 @@ $("#fOwn").addEventListener("submit",function(ev){
   btn.disabled=true;
   saveOwn(data).then(function(ok){
     btn.disabled=false;if(!ok)return;
-    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);
+    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);own.emo="";emoCore="";emoMid="";renderEmoPick();
     toast(k==="mood"?"Gefühl festgehalten":(k==="out"?"Festgehalten: −"+pts+" "+U():"Eingezahlt: +"+pts+" "+U()+" in "+CL(own.cat)));go("uebersicht");
   });
 });
