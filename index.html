@@ -72,6 +72,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
 .chip{padding:9px 14px;border-radius:99px;background:var(--s2);font-size:14px;font-weight:600;color:var(--tx2)}
 .chip[aria-pressed=true]{background:var(--inv);color:var(--invtx)}
 .chip.sm{padding:7px 12px;font-size:13px;font-weight:500;background:transparent;border:1px solid var(--line);color:var(--mu)}
+.chip.sm[aria-pressed=true]{background:var(--inv);color:var(--invtx);border-color:var(--inv)}
 .in{width:100%;background:var(--s2);border:0;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.4;resize:vertical}
 .in::placeholder{color:var(--ph)}
 .amt{display:flex;align-items:center;gap:14px}
@@ -225,6 +226,9 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
   <button class="hlink" type="button" id="goInfo">Informationen <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8e8e96" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   <p class="infoPrev" id="infoPrev"></p>
 
+  <button class="hlink" type="button" id="goStr">Positive Eigenschaften <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8e8e96" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="chips" id="strPrev" style="margin-top:6px"></div>
+
   <h2>Wichtigste Statistiken</h2>
   <div class="stats" id="stats"></div>
 
@@ -281,6 +285,22 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
   </form>
   <div id="kvInfo" style="margin-top:22px"></div>
   <p class="note">ISIN und WKN sind frei erfunden und gehören zu keinem echten Wertpapier.</p>
+</section>
+
+<!-- POSITIVE EIGENSCHAFTEN -->
+<section class="view" id="v-eigenschaften" aria-label="Positive Eigenschaften">
+  <button class="back" type="button" id="strBack">‹ Zurück</button>
+  <h1>Positive Eigenschaften</h1>
+  <p class="sub">Was magst du an dir? Sammle Eigenschaften, die dich ausmachen. Nur du siehst sie.</p>
+  <div class="chips" id="strList"></div>
+  <p class="empty" id="strEmpty" hidden>Noch nichts eingetragen. Tippe unten auf einen Vorschlag oder schreib eine eigene Eigenschaft.</p>
+  <form id="strForm" novalidate style="margin-top:18px">
+    <div class="field"><label for="strIn">Eigene Eigenschaft</label><input class="in" id="strIn" maxlength="30" autocomplete="off" placeholder="z. B. Herzlich"></div>
+    <button class="cta" type="submit">Hinzufügen</button>
+  </form>
+  <h2>Vorschläge</h2>
+  <div class="chips" id="strSug"></div>
+  <p class="note">Tippe auf eine Eigenschaft in deiner Liste, um sie zu entfernen.</p>
 </section>
 
 <!-- EREIGNISSE -->
@@ -392,6 +412,13 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
     <p class="hint">Die Sicherung enthält dein Profil, alle Einträge und Komplimente von Freunden. Heb die Datei gut auf: Wer sie hat, kann alles lesen. Beim Wiederherstellen werden dein Profil ersetzt und Einträge zusammengeführt.</p>
   </div>
   <input type="file" id="impFile" accept=".json,application/json,text/plain" hidden>
+  <h2>Gefühle</h2>
+  <p class="sub">Füge eigene Gefühle hinzu oder entferne welche. Sie erscheinen beim Einzahlen unter „Gefühl“.</p>
+  <div class="card set">
+    <div id="emoEd"></div>
+    <button class="cta2" type="button" id="emoReset">Auf Standard zurücksetzen</button>
+    <p class="hint">Schreib die Wörter durch Komma getrennt. Positiv zählt als schöner Moment, Negativ als schwerer, Neutral als keines von beiden. Taucht ein Wort in zwei Gruppen auf, gilt die Gruppe, die du zuletzt geändert hast. Bisherige Einträge behalten ihr Gefühl.</p>
+  </div>
   <button class="cta2" type="button" id="demoOff" hidden>Demo beenden</button>
 </section>
 
@@ -401,7 +428,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
   <p class="sub" id="ownLead"></p>
   <div class="chips" id="ownKinds"></div>
   <form id="fOwn" novalidate>
-    <div class="field" id="grpEmo" hidden><span class="lb">Wie fühlst du dich?</span><div class="chips" id="emoCore"></div><div class="chips" id="emoMid" style="margin-top:10px"></div><div class="chips" id="emoOut" style="margin-top:10px"></div><p class="hint" id="emoSel"></p></div>
+    <div class="field" id="grpEmo" hidden><span class="lb">Wie fühlst du dich?</span><div id="emoGroups"></div><p class="hint" id="emoSel"></p></div>
     <div class="field" id="grpLv" hidden><label for="ownLv">Intensität</label>
       <div class="amt"><input type="range" id="ownLv" min="1" max="5" value="3"><output id="lvOut" for="ownLv">3 von 5</output></div>
       <p class="hint">Nur du siehst diesen Eintrag. Er verändert den Kurs nicht.</p></div>
@@ -522,9 +549,22 @@ var EMO_WHEEL=[
 {n:"Angewidert",v:-1,c:"#8a9a74",m:[["Abgestoßen","Angeekelt","Übel","Flau"],["Missbilligend","Entsetzt","Bestürzt","Schockiert"]]}
 ];
 var EMO_MORE=[["Freude",1],["Dankbarkeit",1],["Stolz",1],["Ruhe",1],["Liebe",1],["Hoffnung",1],["Müdigkeit",0],["Langeweile",0],["Stress",-1],["Traurigkeit",-1],["Wut",-1],["Angst",-1],["Erschöpfung",-1],["Einsamkeit",-1],["Überforderung",-1]];
+var EMO_MOOD=[
+["Neutral",0,["Gelassen","Locker","Naja","Bittersüß","Verwirrt","Gelangweilt","Lethargisch","Gefühllos","Unmotiviert","Neugierig","Zwiespältig"]],
+["Positiv",1,["Euphorisch","Hingerissen","Aufgeregt","Motiviert","Glücklich","Stolz","Geliebt","Dankbar","Erfreut","Hoffnungsvoll","Erwartungsvoll","Optimistisch","Erleichtert","Friedlich","Wohlig","Ausgeglichen","Entspannt","Zufrieden"]],
+["Negativ",-1,["Wütend","Überfordert","Genervt","Frustriert","Ängstlich","Beklommen","Verängstigt","Nervös","Verletzt","Einsam","Besorgt","Enttäuscht","Unsicher","Müde","Traurig","Bedrückt","Erschöpft","Elend"]]
+];
+function moodColor(g,i,n){
+  var t=n>1?i/(n-1):0;
+  if(g===0)return i>=n-2?"#a0523f":"hsl("+Math.round(175+t*30)+",45%,42%)";
+  if(g>0)return "hsl("+Math.round(50+t*125)+",62%,48%)";
+  return "hsl("+Math.round((365-t*140)%360)+",50%,46%)";
+}
 function emoVal(n){
+  var em=CFG().emos;if(em){for(var q=0;q<EMO_MOOD.length;q++){var ql=em[EMO_MOOD[q][0]];if(ql&&ql.indexOf(n)>=0)return EMO_MOOD[q][1]}}
   for(var i=0;i<EMOS.length;i++)if(EMOS[i][0]===n)return EMOS[i][1];
   for(var a=0;a<EMO_WHEEL.length;a++){var w=EMO_WHEEL[a];if(w.n===n)return w.v;for(var b=0;b<w.m.length;b++)if(w.m[b].indexOf(n)>=0)return w.v}
+  for(var g=0;g<EMO_MOOD.length;g++)if(EMO_MOOD[g][2].indexOf(n)>=0)return EMO_MOOD[g][1];
   return 0}
 
 var DEF_TRAITS=[["Neugier","#4cc3ff"],["Humor","#ffb84d"],["Durchhaltevermögen","#22d489"],["Loyalität","#9b8cff"],["Kreativität","#ff7aa8"],["Gelassenheit","#6ee7e0"],["Wärme","#ff8f5a"],["Karriere","#c8d65a"]];
@@ -532,7 +572,8 @@ var GIFT_TRAITS=DEF_TRAITS.map(function(t){return t[0]});
 var PALETTE=["#4cc3ff","#ffb84d","#22d489","#9b8cff","#ff7aa8","#6ee7e0","#ff8f5a","#c8d65a","#e0e0e6","#ff6b6b","#5b8def","#d49bff"];
 var UNITS=["P","€","$","Pkt","Karma"];
 function clampN(v,a,b,d){v=Math.round(Number(v));if(!isFinite(v))return d;return Math.max(a,Math.min(b,v))}
-function defCfg(){return{v:2,unit:"P",base:100,hl:8,max:10,cats:DEF_CATS.map(function(c){return{id:c[0],n:c[1],i:c[2].slice()}}),traits:DEF_TRAITS.map(function(t){return{n:t[0],c:t[1],s:0}})}}
+function defEmos(){var o={};EMO_MOOD.forEach(function(g){o[g[0]]=g[2].slice()});return o}
+function defCfg(){return{v:3,emos:defEmos(),unit:"P",base:100,hl:8,max:10,cats:DEF_CATS.map(function(c){return{id:c[0],n:c[1],i:c[2].slice()}}),traits:DEF_TRAITS.map(function(t){return{n:t[0],c:t[1],s:0}})}}
 function cleanCfg(c){
   var d=defCfg();if(!c||typeof c!=="object")return d;
   var o={unit:String(c.unit==null?d.unit:c.unit).trim().slice(0,6)||d.unit,base:clampN(c.base,1,100000,d.base),max:clampN(c.max,3,100,d.max)};
@@ -553,7 +594,13 @@ function cleanCfg(c){
     cs.push({id:id,n:n,i:il});
   });
   if((Number(c.v)||1)<2&&!ids.gesundheit&&cs.length<12){var g=DEF_CATS.filter(function(x){return x[0]==="gesundheit"})[0];cs.push({id:g[0],n:g[1],i:g[2].slice()})}
-  o.cats=cs;o.v=2;return o;
+  o.cats=cs;
+  var em={},seenE={};
+  EMO_MOOD.forEach(function(g){
+    var src=(c.emos&&Array.isArray(c.emos[g[0]]))?c.emos[g[0]]:(c.emos?[]:g[2]),l=[];
+    src.forEach(function(t){t=String(t||"").trim().slice(0,24);var k=t.toLowerCase();if(!t||seenE[k]||l.length>=30)return;seenE[k]=1;l.push(t)});
+    em[g[0]]=l});
+  o.emos=em;o.v=3;return o;
 }
 
 var ICONS={erfolg:"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",erinnerung:"M6 3h12v18l-6-4-6 4z",selfcare:"M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7",interessen:"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18",freundschaft:"M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 100-5M17 14c2.5 0 4 2 4 5",kompliment:"M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z",karriere:"M4 8h16v11H4zM9 8V6a2 2 0 012-2h2a2 2 0 012 2v2M4 13h16",alltag:"M4 11l8-7 8 7M6 10v10h12V10",gesundheit:"M3 12h4l2-5 4 10 2-5h6",custom:"M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01",gefuehl:"M12 21a9 9 0 100-18 9 9 0 000 18zM8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01",out:"M12 5v14M6 13l6 6 6-6"};
@@ -647,12 +694,13 @@ function clean(d,kind){
   var cat=kind==="gift"?"kompliment":(t==="mood"?"gefuehl":(/^[a-z0-9_]{1,16}$/.test(d.cat)?d.cat:"erfolg"));
   return{kind:kind,t:t,cat:cat,title:String(d.title||"").slice(0,300),note:String(d.note||"").slice(0,300),from:String(d.from||"").slice(0,30),pts:pts,v:t==="out"?-pts:pts,trait:trait,emo:t==="mood"?String(d.emo||"").slice(0,20):"",lv:t==="mood"?clampN(d.lv,1,5,3):0,ts:ts};
 }
+function cleanList(a){var seen={},o=[];(Array.isArray(a)?a:[]).forEach(function(t){t=String(t||"").trim().slice(0,30);var k=t.toLowerCase();if(t&&!seen[k]&&o.length<40){seen[k]=1;o.push(t)}});return o}
 function cleanIsin(v){v=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,11);return /^[A-Z]{2}[A-Z0-9]{9}$/.test(v)?v:""}
 function cleanProfile(d){
   if(!d||typeof d!=="object")return null;
   var b=Number(d.birth);if(!(b>0)||b>NOW)return null;
   var code=String(d.code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);if(code.length!==6)code=makeCode();
-  return{name:String(d.name||"Ich").slice(0,24)||"Ich",birth:b,code:code,cfg:cleanCfg(d.cfg),bio:String(d.bio||"").slice(0,1200),pub:d.pub===true,isin:cleanIsin(d.isin)};
+  return{name:String(d.name||"Ich").slice(0,24)||"Ich",birth:b,code:code,cfg:cleanCfg(d.cfg),bio:String(d.bio||"").slice(0,1200),pub:d.pub===true,isin:cleanIsin(d.isin),strengths:cleanList(d.strengths)};
 }
 function fromMap(m,kind){var out=[];Object.keys(m).forEach(function(id){var c=clean(m[id],kind);if(c){c.id=id;out.push(c)}});return out}
 function allEntries(){
@@ -830,6 +878,30 @@ function rel(ts){
 }
 function dtile(ts){var t=el("div","dtile");t.appendChild(el("b",null,String(new Date(ts).getDate())));t.appendChild(el("span",null,new Date(ts).toLocaleDateString("de-AT",{month:"short"}).replace(".","").toUpperCase()));return t}
 function kvRow(k,v){var r=el("div","kv");r.appendChild(el("span",null,k));r.appendChild(el("b",null,v));return r}
+var demoStr=["Neugierig","Hilfsbereit","Humorvoll","Zuverlässig"];
+var STR_SUG=["Herzlich","Neugierig","Zuverlässig","Humorvoll","Hilfsbereit","Mutig","Kreativ","Ehrlich","Geduldig","Loyal","Ehrgeizig","Empathisch","Offen","Organisiert","Belastbar","Gelassen","Großzügig","Lernbereit","Aufmerksam","Fleißig","Warmherzig","Selbstständig","Verantwortungsbewusst","Lösungsorientiert"];
+function strList(){return demo?demoStr:((profile&&profile.strengths)||[])}
+function setStr(l){l=cleanList(l);if(demo)demoStr=l;else if(profile){profile.strengths=l;persistProfile()}renderStrengths();renderStrPrev()}
+function renderStrPrev(){
+  var box=$("#strPrev");if(!box)return;box.textContent="";var l=strList();
+  if(!l.length){box.appendChild(el("p","infoPrev mu","Sammle, was du an dir magst: Eigenschaften wie herzlich, mutig oder humorvoll."));return}
+  l.slice(0,8).forEach(function(t){box.appendChild(el("span","chip sm",t))});
+  if(l.length>8)box.appendChild(el("span","chip sm","+"+(l.length-8)));
+}
+function renderStrengths(){
+  var box=$("#strList");if(!box)return;box.textContent="";var l=strList();
+  $("#strEmpty").hidden=l.length>0;
+  l.forEach(function(t){var b=el("button","chip",t+"  ×");b.type="button";b.setAttribute("aria-label",t+" entfernen");b.addEventListener("click",function(){setStr(strList().filter(function(x){return x!==t}))});box.appendChild(b)});
+  var sg=$("#strSug");sg.textContent="";var low=l.map(function(x){return x.toLowerCase()});
+  STR_SUG.filter(function(t){return low.indexOf(t.toLowerCase())<0}).forEach(function(t){var b=el("button","chip sm","+ "+t);b.type="button";b.addEventListener("click",function(){setStr(strList().concat([t]))});sg.appendChild(b)});
+}
+$("#goStr").addEventListener("click",function(){go("eigenschaften")});
+$("#strBack").addEventListener("click",function(){go("uebersicht")});
+$("#strForm").addEventListener("submit",function(ev){
+  ev.preventDefault();var v=$("#strIn").value.trim();if(!v){toast("Schreib eine Eigenschaft.");return}
+  if(strList().length>=40){toast("Das sind schon sehr viele. Entferne zuerst eine.");return}
+  setStr(strList().concat([v]));$("#strIn").value="";
+});
 function renderInfoPrev(){var b=bioText().trim(),p=$("#infoPrev");p.textContent=b||"Schreib etwas über dich: wer du bist, was dir wichtig ist und was du liebst.";p.className="infoPrev"+(b?"":" mu")}
 function renderInfo(){
   var p=P(),b=bioText().trim(),box=$("#kvInfo");
@@ -1026,7 +1098,7 @@ function renderWall(){
 }
 function renderAll(){
   if(!P())return;
-  renderHead();renderChart();renderComp();renderLog();renderWall();renderInfoPrev();renderStats();renderEvPrev();renderFinPrev();renderDir();
+  renderHead();renderChart();renderComp();renderLog();renderWall();renderInfoPrev();renderStrPrev();renderStats();renderEvPrev();renderFinPrev();renderDir();
   if(tab==="informationen")renderInfo();if(tab==="ereignisse")renderEvents();
   var p=P();
   if(document.activeElement!==$("#nameIn"))$("#nameIn").value=p.name;
@@ -1095,31 +1167,21 @@ function applyKind(){
   $("#ownLead").textContent=mood?"Halte fest, wie du dich fühlst, auch wenn es schwer ist. Das ändert den Kurs nicht.":(k==="out"?"Auch Negatives gehört dazu. Ein Rückschlag senkt den Kurs und die gewählte Eigenschaft.":"Jeder gute Moment erhöht den Kurs. Wähle den Bereich, beschreibe ihn und gib ihm eine Stärke.");
   syncOut();renderIdeas();
 }
-var emoCore="",emoMid="";
 function emoChip(label,on,color,small,fn){
   var b=el("button","chip"+(small?" sm":""));b.type="button";b.setAttribute("aria-pressed",String(on));
   if(color){var d=el("span");d.style.cssText="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:"+color;b.appendChild(d)}
   b.appendChild(document.createTextNode(label));b.addEventListener("click",fn);return b;
 }
 function renderEmoPick(){
-  var core=$("#emoCore"),mid=$("#emoMid"),out=$("#emoOut");if(!core)return;
-  core.textContent="";mid.textContent="";out.textContent="";
-  EMO_WHEEL.forEach(function(w){core.appendChild(emoChip(w.n,emoCore===w.n,w.c,false,function(){
-    if(emoCore===w.n&&own.emo===w.n){emoCore="";emoMid="";own.emo=""}else{emoCore=w.n;emoMid="";own.emo=w.n}renderEmoPick()}))});
-  core.appendChild(emoChip("Weitere",emoCore==="*",null,false,function(){emoCore=(emoCore==="*")?"":"*";emoMid="";own.emo="";renderEmoPick()}));
-  if(emoCore==="*"){
-    EMO_MORE.forEach(function(e){mid.appendChild(emoChip(e[0],own.emo===e[0],null,true,function(){own.emo=(own.emo===e[0])?"":e[0];renderEmoPick()}))});
-  }else if(emoCore){
-    var w=EMO_WHEEL.filter(function(x){return x.n===emoCore})[0];
-    if(w){
-      w.m.forEach(function(m){mid.appendChild(emoChip(m[0],emoMid===m[0],w.c,true,function(){
-        if(emoMid===m[0]&&own.emo===m[0]){emoMid="";own.emo=w.n}else{emoMid=m[0];own.emo=m[0]}renderEmoPick()}))});
-      var mm=w.m.filter(function(m){return m[0]===emoMid})[0];
-      if(mm)mm.slice(1).forEach(function(o){out.appendChild(emoChip(o,own.emo===o,w.c,true,function(){own.emo=(own.emo===o)?emoMid:o;renderEmoPick()}))});
-    }
-  }
-  var path=own.emo?[emoCore&&emoCore!=="*"?emoCore:"",emoMid,own.emo].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(" › "):"";
-  $("#emoSel").textContent=path?("Gewählt: "+path):"Tippe zuerst auf ein Grundgefühl und dann auf ein genaueres.";
+  var gr=$("#emoGroups");if(!gr)return;gr.textContent="";
+  var em=CFG().emos||defEmos();
+  EMO_MOOD.forEach(function(g){
+    var list=em[g[0]]||[];if(!list.length)return;
+    gr.appendChild(el("p","hint",g[0])).style.margin="12px 0 8px";
+    var row=el("div","chips");
+    list.forEach(function(w,i){row.appendChild(emoChip(w,own.emo===w,moodColor(g[1],i,list.length),true,function(){own.emo=(own.emo===w)?"":w;renderEmoPick()}))});
+    gr.appendChild(row)});
+  $("#emoSel").textContent=own.emo?("Gewählt: "+own.emo):"Tippe auf das Wort, das am besten passt. Eigene Gefühle fügst du in den Einstellungen hinzu.";
 }
 function renderOwnForm(){
   var ids=CFG().cats.map(function(x){return x.id});
@@ -1259,11 +1321,34 @@ $("#catReset").addEventListener("click",function(){
   if(askCatReset){askCatReset=false;b.textContent="Auf Standard zurücksetzen";var n=curCfg();n.cats=defCfg().cats;setCfg(n);renderCatEd();toast("Standard-Bereiche wiederhergestellt.")}
   else{askCatReset=true;b.textContent="Wirklich zurücksetzen?";setTimeout(function(){if(askCatReset){askCatReset=false;b.textContent="Auf Standard zurücksetzen"}},4000)}
 });
+var askEmoReset=false;
+function renderEmoEd(){
+  var box=$("#emoEd");if(!box)return;box.textContent="";
+  var em=CFG().emos||defEmos();
+  EMO_MOOD.forEach(function(g){
+    var row=el("div","crow");
+    row.appendChild(el("label",null,g[0]));
+    var inp=el("input","in");inp.type="text";inp.value=(em[g[0]]||[]).join(", ");inp.placeholder="Gefühle, durch Komma getrennt";inp.setAttribute("aria-label","Gefühle in der Gruppe "+g[0]);
+    inp.addEventListener("change",function(){
+      var l=inp.value.split(/[,;\n]/).map(function(t){return t.trim().slice(0,24)}).filter(Boolean).slice(0,30);
+      var n=curCfg();n.emos=n.emos||defEmos();
+      var low=l.map(function(x){return x.toLowerCase()});
+      EMO_MOOD.forEach(function(h){if(h[0]!==g[0])n.emos[h[0]]=(n.emos[h[0]]||[]).filter(function(x){return low.indexOf(x.toLowerCase())<0})});
+      n.emos[g[0]]=l;setCfg(n);renderEmoEd();renderEmoPick();
+    });
+    row.appendChild(inp);box.appendChild(row);
+  });
+}
+$("#emoReset").addEventListener("click",function(){
+  var b=this;
+  if(askEmoReset){askEmoReset=false;b.textContent="Auf Standard zurücksetzen";var n=curCfg();n.emos=defEmos();setCfg(n);renderEmoEd();renderEmoPick();toast("Standard-Gefühle wiederhergestellt.")}
+  else{askEmoReset=true;b.textContent="Wirklich zurücksetzen?";setTimeout(function(){if(askEmoReset){askEmoReset=false;b.textContent="Auf Standard zurücksetzen"}},4000)}
+});
 function themeGet(){try{var m=localStorage.getItem("ich-etf-theme");if(m==="light"||m==="dark"||m==="system")return m}catch(e){}return themeCur||"dark"}
 var themeCur="dark";
 function themeSet(m){themeCur=m;try{localStorage.setItem("ich-etf-theme",m)}catch(e){}var r=document.documentElement;if(m==="system")r.removeAttribute("data-mode");else r.setAttribute("data-mode",m)}
 function renderTheme(){themeCur=themeGet();chipGroup($("#themeChips"),["light","dark","system"],function(x){return{light:"Hell",dark:"Dunkel",system:"System"}[x]},function(){return themeCur},function(x){themeSet(x)})}
-function renderSettings(){renderTheme();renderStor();renderSetVals();renderTraitEd();renderCatEd();$("#demoOff").hidden=!demo}
+function renderSettings(){renderTheme();renderStor();renderSetVals();renderTraitEd();renderCatEd();renderEmoEd();$("#demoOff").hidden=!demo}
 $("#unitIn").addEventListener("change",function(){var n=curCfg();n.unit=this.value.trim()||"P";setCfg(n);this.value=CFG().unit;renderSetVals()});
 $("#baseIn").addEventListener("change",function(){var n=curCfg();n.base=this.value;setCfg(n);this.value=CFG().base;renderSetVals()});
 $("#maxIn").addEventListener("change",function(){var n=curCfg();n.max=this.value;setCfg(n);this.value=CFG().max;renderSetVals()});
@@ -1292,7 +1377,7 @@ $("#fOwn").addEventListener("submit",function(ev){
   btn.disabled=true;
   saveOwn(data).then(function(ok){
     btn.disabled=false;if(!ok)return;
-    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);own.emo="";emoCore="";emoMid="";renderEmoPick();
+    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);own.emo="";renderEmoPick();
     toast(k==="mood"?"Gefühl festgehalten":(k==="out"?"Festgehalten: −"+pts+" "+U():"Eingezahlt: +"+pts+" "+U()+" in "+CL(own.cat)));go("uebersicht");
   });
 });
@@ -1324,7 +1409,7 @@ $("#copyCode").addEventListener("click",function(){
 });
 
 /* ---------- Ansichten ---------- */
-var MAIN=["uebersicht","einzahlen","verlauf","freunde"],NEEDP=MAIN.concat(["einstellungen","informationen","ereignisse"]),VIEWS=NEEDP.concat(["start","geschenk","laden"]);
+var MAIN=["uebersicht","einzahlen","verlauf","freunde"],NEEDP=MAIN.concat(["einstellungen","informationen","eigenschaften","ereignisse"]),VIEWS=NEEDP.concat(["start","geschenk","laden"]);
 function go(v){
   if(VIEWS.indexOf(v)<0)v="uebersicht";
   if(mode==="laden"){v="laden"}
@@ -1333,7 +1418,7 @@ function go(v){
   tab=v;
   VIEWS.forEach(function(n){$("#v-"+n).classList.toggle("on",n===v)});
   document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.v===v||(v==="geschenk"&&b.dataset.v==="freunde")||((v==="informationen"||v==="ereignisse")&&b.dataset.v==="uebersicht"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  $("#nav").hidden=!(profile||demo);$("#gear").hidden=!(profile||demo);if(v==="einstellungen")renderSettings();if(v==="start")renderOffer();if(v==="einzahlen")renderOwnForm();if(v==="informationen"){renderInfo();$("#bioForm").hidden=true;$("#infoRead").hidden=false}if(v==="ereignisse")renderEvents();if(v==="geschenk")applyGiftTarget();
+  $("#nav").hidden=!(profile||demo);$("#gear").hidden=!(profile||demo);if(v==="einstellungen")renderSettings();if(v==="start")renderOffer();if(v==="einzahlen")renderOwnForm();if(v==="informationen"){renderInfo();$("#bioForm").hidden=true;$("#infoRead").hidden=false}if(v==="eigenschaften")renderStrengths();if(v==="ereignisse")renderEvents();if(v==="geschenk")applyGiftTarget();
   try{if(v!=="laden"&&location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}
   window.scrollTo(0,0);if(v==="uebersicht")renderChart();
 }
