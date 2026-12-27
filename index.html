@@ -766,43 +766,28 @@ function renderRanges(){
   RANGES.forEach(function(r){var b=el("button",null,r[0]);b.type="button";b.setAttribute("aria-pressed",String(range===r[1]));
     b.addEventListener("click",function(){range=r[1];renderRanges();renderChart()});box.appendChild(b)});
 }
-/* Zackige Linie wie bei einem Broker. Die kleinen Schwankungen zwischen den Einträgen sind reine Optik:
-   Die angezeigten Zahlen bleiben exakt, Anfang und Ende der Linie auch. Ohne Änderung im Zeitraum bleibt sie gerade.
-   Der Zufall hängt am Datum, damit die Kurve bei jedem Öffnen gleich aussieht. */
-var ZIG=84;
-function rnd(n,o){var x=Math.sin(n*127.1+o*311.7)*43758.5453;return(x-Math.floor(x))*2-1}
-function wave(t,o){var c=Math.floor(t),f=t-c;return rnd(c,o)*(1-f)+rnd(c+1,o)*f}
-function at(a,x){var c=Math.min(a.length-1,Math.floor(x)),f=x-c;return f?a[c]*(1-f)+a[c+1]*f:a[c]}
-function jagged(vals,startDay,span){
-  var amp=(Math.max.apply(null,vals)-Math.min.apply(null,vals))*.42,cell=span/ZIG,o=[];
-  for(var i=0;i<=ZIG;i++){
-    var t=startDay/cell+i,edge=Math.min(1,i/5,(ZIG-i)/5);
-    o.push(at(vals,i*(vals.length-1)/ZIG)+amp*edge*(wave(t/13,1)*.75+wave(t/5,2)*.5+wave(t/1.7,3)*.22));
-  }
-  return o;
-}
+/* Gerade Strecken von Tag zu Tag: Die Linie bewegt sich nur dort, wo es einen Eintrag gibt. */
 function linePath(p){return p.map(function(q,i){return(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join("")}
 function renderChart(){
   if(!P())return;
   var box=$("#chart"),W=box.clientWidth||360,H=240,T=14,B=14,XW=W-18;
   var s=series(range),n=s.days.length,vals=s.vals;
-  var zig=jagged(vals,s.startDay,s.days[n-1]-s.startDay),line=vals.map(function(v,i){return at(zig,i*ZIG/(n-1))});
-  var mn=Math.min.apply(null,zig),mx=Math.max.apply(null,zig);
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
   if(mx-mn<2){mn-=1;mx+=1}
   function X(i){return n>1?i/(n-1)*XW:XW}
   function Y(v){return T+(1-(v-mn)/(mx-mn))*(H-T-B)}
-  var d=linePath(zig.map(function(v,i){return[i/ZIG*XW,Y(v)]}));
+  var d=linePath(vals.map(function(v,i){return[X(i),Y(v)]}));
   var y0=Y(vals[0]).toFixed(1),marks="";
   s.E.forEach(function(e){
     if(e.t==="mood"||Math.abs(e.v)<CFG().hl)return;var di=dayOf(e.ts)-s.startDay;if(di<0)return;var ix=Math.min(n-1,Math.round(di/s.step));
-    marks+='<circle cx="'+X(ix).toFixed(1)+'" cy="'+Y(line[ix]).toFixed(1)+'" r="4.5" style="fill:var(--bg);stroke:'+(e.v<0?"var(--down)":"var(--up)")+'" stroke-width="2"/>';
+    marks+='<circle cx="'+X(ix).toFixed(1)+'" cy="'+Y(vals[ix]).toFixed(1)+'" r="4.5" style="fill:var(--bg);stroke:'+(e.v<0?"var(--down)":"var(--up)")+'" stroke-width="2"/>';
   });
   box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none">'+
     '<line x1="3" x2="'+XW+'" y1="'+y0+'" y2="'+y0+'" style="stroke:var(--ph)" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 6"/>'+
     '<path d="'+d+'" fill="none" style="stroke:var(--tx)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>'+marks+
     '<line id="cl" y1="0" y2="'+H+'" stroke-opacity=".5" stroke-width="1" style="display:none;stroke:var(--tx)"/>'+
     '<circle id="cd" r="5" stroke-width="2" style="display:none;fill:var(--tx);stroke:var(--bg)"/></svg>';
-  cur={s:s,X:X,Y:Y,n:n,line:line};
+  cur={s:s,X:X,Y:Y,n:n};
   setHead(vals[n-1],vals[0],rangeLabel());
 }
 function scrub(ev){
@@ -810,7 +795,7 @@ function scrub(ev){
   var box=$("#chart"),r=box.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,ev.clientX-r.left));
   var i=cur.n>1?Math.round(Math.min(1,x/(r.width-18))*(cur.n-1)):0,v=cur.s.vals[i];
   var cl=$("#cl"),cd=$("#cd"),px=cur.X(i);
-  if(cl){cl.setAttribute("x1",px);cl.setAttribute("x2",px);cl.style.display="";cd.setAttribute("cx",px);cd.setAttribute("cy",cur.Y(cur.line[i]));cd.style.display=""}
+  if(cl){cl.setAttribute("x1",px);cl.setAttribute("x2",px);cl.style.display="";cd.setAttribute("cx",px);cd.setAttribute("cy",cur.Y(v));cd.style.display=""}
   var d0=cur.s.days[i],d1=i<cur.n-1?cur.s.days[i+1]:d0+1;
   var hit=cur.s.E.filter(function(e){var dd=dayOf(e.ts);return e.t!=="mood"&&dd>=d0&&dd<d1}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});
   setHead(v,cur.s.vals[0],fdate(d0*DAY+DAY/2)+(hit.length?" · "+hit[0].title.slice(0,28):""));
