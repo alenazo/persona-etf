@@ -167,7 +167,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
     <p class="hint" id="offerTxt" style="margin:0 0 4px"></p>
     <button class="cta" type="button" id="adoptBtn">In mein Konto übernehmen</button>
   </div>
-  <p class="note">Deine Einträge sind privat und nur für dich sichtbar. Nur Komplimente von Freunden liegen an einer gemeinsamen Stelle, siehe Hinweis unter „Freunde“.</p>
+  <p class="note">Alles bleibt auf diesem Gerät, in diesem Browser. Sichere deine Einträge ab und zu in den Einstellungen, damit sie nicht verloren gehen.</p>
 </section>
 
 <!-- ÜBERSICHT -->
@@ -356,7 +356,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
     <label for="nameIn">Name des ETF</label>
     <input class="in" type="text" id="nameIn" maxlength="24" autocomplete="off">
     <div class="gap"><label for="birthIn">Geburtsdatum</label><input class="in" type="date" id="birthIn" min="1900-01-01"></div>
-    <div class="gap"><label for="isinIn">ISIN</label><input class="in" type="text" id="isinIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ZZ0MIA2026X"><p class="hint">Eigene ISIN: 2 Buchstaben und 9 Zeichen. Die Prüfziffer am Ende ergänze ich. Leer lassen für die Standard-ISIN. Sie ist frei erfunden. Freunde zahlen weiterhin über die WKN ein.</p></div>
+    <div class="gap"><label for="isinIn">ISIN</label><input class="in" type="text" id="isinIn" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ZZ0MIA2026X"><p class="hint">Eigene ISIN: 2 Buchstaben und 9 Zeichen. Die Prüfziffer am Ende ergänze ich. Leer lassen für die Standard-ISIN. Sie ist frei erfunden.</p></div>
     <div hidden><label class="gap pubrow" for="pubCb"><input type="checkbox" id="pubCb"> Im Verzeichnis „User besitzen auch“ sichtbar</label>
     <p class="hint">Dann sehen andere Nutzer deinen ETF-Namen, deine WKN und die Veränderung der letzten 30 Tage. Deinen Informationen-Text und deine Einträge sehen sie nicht. Ohne Speicherung ist das nicht möglich.</p></div>
   </div>
@@ -382,7 +382,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
     <div id="traitEd"></div>
     <button class="cta2" type="button" id="traitAdd">Eigenschaft hinzufügen</button>
     <button class="cta2" type="button" id="traitReset">Auf Standard zurücksetzen</button>
-    <p class="hint">Umbenennen übernimmt alle bisherigen Einzahlungen. Beim Löschen bleiben sie erhalten, zählen dann aber ohne Eigenschaft. Freunde wählen aus den Standard-Eigenschaften: Komplimente zählen nur in deiner Zusammensetzung, wenn die Eigenschaft bei dir genauso heißt.</p>
+    <p class="hint">Umbenennen übernimmt alle bisherigen Einzahlungen. Beim Löschen bleiben sie erhalten, zählen dann aber ohne Eigenschaft.</p>
   </div>
   <h2>Bereiche und Ideen</h2>
   <p class="sub">Lege fest, in welchen Lebensbereichen du einzahlst und welche Ideen dir dort vorgeschlagen werden.</p>
@@ -409,7 +409,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
       <button class="cta2" type="button" id="impTxtGo">Aus Text wiederherstellen</button>
     </details>
     <textarea class="in gap" id="expTxt" rows="4" readonly hidden></textarea>
-    <p class="hint">Die Sicherung enthält dein Profil, alle Einträge und Komplimente von Freunden. Heb die Datei gut auf: Wer sie hat, kann alles lesen. Beim Wiederherstellen werden dein Profil ersetzt und Einträge zusammengeführt.</p>
+    <p class="hint">Die Sicherung enthält dein Profil und alle Einträge. Heb die Datei gut auf: Wer sie hat, kann alles lesen. Beim Wiederherstellen werden dein Profil ersetzt und Einträge zusammengeführt.</p>
   </div>
   <input type="file" id="impFile" accept=".json,application/json,text/plain" hidden>
   <h2>Gefühle</h2>
@@ -461,7 +461,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
 </style>
 <section class="view" id="v-verlauf" aria-label="Verlauf">
   <h1>Verlauf</h1>
-  <p class="sub">Alle Einzahlungen, von dir und von Freunden.</p>
+  <p class="sub">Alles, was du bisher festgehalten hast.</p>
   <div class="fl" id="logFilter"></div>
   <div id="log"></div>
 </section>
@@ -514,6 +514,7 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
 .tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page]{color:var(--tx)}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-12px);opacity:0;background:var(--inv);color:var(--invtx);font-weight:700;font-size:14px;padding:11px 18px;border-radius:99px;z-index:20;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast{border-radius:22px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <nav class="tabs" id="nav" aria-label="Bereiche" hidden>
@@ -560,6 +561,8 @@ function moodColor(g,i,n){
   if(g>0)return "hsl("+Math.round(50+t*125)+",62%,48%)";
   return "hsl("+Math.round((365-t*140)%360)+",50%,46%)";
 }
+var MAX_EMO=3;
+function moodVal(e){return e.emos.length?e.emos.reduce(function(a,n){return a+emoVal(n)},0)/e.emos.length:0}
 function emoVal(n){
   var em=CFG().emos;if(em){for(var q=0;q<EMO_MOOD.length;q++){var ql=em[EMO_MOOD[q][0]];if(ql&&ql.indexOf(n)>=0)return EMO_MOOD[q][1]}}
   for(var i=0;i<EMOS.length;i++)if(EMOS[i][0]===n)return EMOS[i][1];
@@ -636,10 +639,10 @@ function codeFromInput(v){
 }
 
 /* ---------- Demo ---------- */
-function S(d,cat,title,pts,trait,note){return{id:"s"+d+cat,kind:"own",t:"dep",cat:cat,title:title,pts:pts,v:pts,trait:trait,note:note||"",lv:0,emo:"",ts:NOW-d*DAY}}
-function O(d,cat,title,pts,trait){return{id:"o"+d,kind:"own",t:"out",cat:cat,title:title,pts:pts,v:-pts,trait:trait||"",note:"",lv:0,emo:"",ts:NOW-d*DAY}}
-function M(d,emo,lv,title){return{id:"m"+d+emo,kind:"own",t:"mood",cat:"gefuehl",title:title||"",pts:0,v:0,trait:"",note:"",lv:lv,emo:emo,ts:NOW-d*DAY}}
-function G(d,from,text,pts,trait){return{id:"g"+d,kind:"gift",t:"dep",cat:"kompliment",title:text,pts:pts,v:pts,trait:trait,from:from,note:"",lv:0,emo:"",ts:NOW-d*DAY}}
+function S(d,cat,title,pts,trait,note){return{id:"s"+d+cat,kind:"own",t:"dep",cat:cat,title:title,pts:pts,v:pts,trait:trait,note:note||"",lv:0,emos:[],ts:NOW-d*DAY}}
+function O(d,cat,title,pts,trait){return{id:"o"+d,kind:"own",t:"out",cat:cat,title:title,pts:pts,v:-pts,trait:trait||"",note:"",lv:0,emos:[],ts:NOW-d*DAY}}
+function M(d,emo,lv,title){return{id:"m"+d+emo,kind:"own",t:"mood",cat:"gefuehl",title:title||"",pts:0,v:0,trait:"",note:"",lv:lv,emos:[emo],ts:NOW-d*DAY}}
+function G(d,from,text,pts,trait){return{id:"g"+d,kind:"gift",t:"dep",cat:"kompliment",title:text,pts:pts,v:pts,trait:trait,from:from,note:"",lv:0,emos:[],ts:NOW-d*DAY}}
 var DEMO_PROFILE={name:"Beispiel",birth:NOW-9500*DAY,code:"DEMO00"};
 var DEMO=[
 S(9000,"erfolg","Fahrrad fahren gelernt",6,"Durchhaltevermögen"),
@@ -680,7 +683,7 @@ G(6,"Jonas","Danke, dass du immer zuhörst und dir Zeit nimmst.",8,"Wärme")
 /* ---------- Zustand ---------- */
 var db=null,uid=null,mode="laden"; /* laden | db | lokal */
 var profile=null,demo=false,ownMap={},giftMap={},loaded={profile:false};
-var range=0,logFilter="alle",tab="laden",pendingDel=null,booted=false;
+var RANGE0=30,range=RANGE0,logFilter="alle",tab="laden",pendingDel=null,booted=false;
 var RANGES=[["1W",7,"Letzte 7 Tage"],["1M",30,"Letzte 30 Tage"],["3M",90,"Letzte 3 Monate"],["1J",365,"Letztes Jahr"],["5J",1825,"Letzte 5 Jahre"],["Max",0,"Seit Geburt"]];
 
 function base(){return "data/users/"+uid}
@@ -692,8 +695,10 @@ function clean(d,kind){
   var ts=Number(d.ts);if(!(ts>0)||ts>NOW+DAY)ts=NOW;
   var trait=t==="mood"?"":String(d.trait||"").slice(0,24);
   var cat=kind==="gift"?"kompliment":(t==="mood"?"gefuehl":(/^[a-z0-9_]{1,16}$/.test(d.cat)?d.cat:"erfolg"));
-  return{kind:kind,t:t,cat:cat,title:String(d.title||"").slice(0,300),note:String(d.note||"").slice(0,300),from:String(d.from||"").slice(0,30),pts:pts,v:t==="out"?-pts:pts,trait:trait,emo:t==="mood"?String(d.emo||"").slice(0,20):"",lv:t==="mood"?clampN(d.lv,1,5,3):0,ts:ts};
+  return{kind:kind,t:t,cat:cat,title:String(d.title||"").slice(0,300),note:String(d.note||"").slice(0,300),from:String(d.from||"").slice(0,30),pts:pts,v:t==="out"?-pts:pts,trait:trait,emos:t==="mood"?cleanEmos(d):[],lv:t==="mood"?clampN(d.lv,1,5,3):0,ts:ts};
 }
+/* Ältere Einträge haben nur ein Gefühl in "emo", neue bis zu drei in "emos". */
+function cleanEmos(d){return cleanList(Array.isArray(d.emos)?d.emos:[d.emo]).slice(0,MAX_EMO)}
 function cleanList(a){var seen={},o=[];(Array.isArray(a)?a:[]).forEach(function(t){t=String(t||"").trim().slice(0,30);var k=t.toLowerCase();if(t&&!seen[k]&&o.length<40){seen[k]=1;o.push(t)}});return o}
 function cleanIsin(v){v=String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,11);return /^[A-Z]{2}[A-Z0-9]{9}$/.test(v)?v:""}
 function cleanProfile(d){
@@ -761,6 +766,25 @@ function renderRanges(){
   RANGES.forEach(function(r){var b=el("button",null,r[0]);b.type="button";b.setAttribute("aria-pressed",String(range===r[1]));
     b.addEventListener("click",function(){range=r[1];renderRanges();renderChart()});box.appendChild(b)});
 }
+/* Glättet nur die gezeichnete Linie, die angezeigten Zahlen bleiben exakt. Anfang und Ende bleiben unverändert. */
+function smooth(vals,sigma){
+  var n=vals.length;
+  return vals.map(function(v,i){
+    var g=Math.min(sigma,Math.min(i,n-1-i)/2);if(g<.2)return v;
+    var R=Math.ceil(g*3),sum=0,w=0;
+    for(var k=-R;k<=R;k++){var q=Math.exp(-k*k/(2*g*g));sum+=q*vals[Math.max(0,Math.min(n-1,i+k))];w+=q}
+    return sum/w;
+  });
+}
+/* Runde Kurve durch alle Punkte, ohne über sie hinauszuschießen (monotone kubische Interpolation). */
+function curvePath(p){
+  var n=p.length,m=[],s=[],i,d="M"+p[0][0].toFixed(1)+" "+p[0][1].toFixed(1);
+  for(i=0;i<n-1;i++)s.push((p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]));
+  for(i=0;i<n;i++){var a=s[i-1],b=s[i];m.push(i===0?b:(i===n-1?a:(a*b<=0?0:2*a*b/(a+b))))}
+  for(i=0;i<n-1;i++){var h=(p[i+1][0]-p[i][0])/3;
+    d+="C"+(p[i][0]+h).toFixed(1)+" "+(p[i][1]+m[i]*h).toFixed(1)+" "+(p[i+1][0]-h).toFixed(1)+" "+(p[i+1][1]-m[i+1]*h).toFixed(1)+" "+p[i+1][0].toFixed(1)+" "+p[i+1][1].toFixed(1)}
+  return d;
+}
 function renderChart(){
   if(!P())return;
   var box=$("#chart"),W=box.clientWidth||360,H=200,T=18,B=10;
@@ -770,11 +794,11 @@ function renderChart(){
   var pad=(mx-mn)*.12;mn-=pad;mx+=pad*.5;
   function X(i){return n>1?i/(n-1)*W:W}
   function Y(v){return T+(1-(v-mn)/(mx-mn))*(H-T-B)}
-  var d="";for(var i=0;i<n;i++)d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(vals[i]).toFixed(1);
+  var line=smooth(vals,12/(W/(n-1))),d=curvePath(line.map(function(v,i){return[X(i),Y(v)]}));
   var area=d+"L"+W+" "+H+"L0 "+H+"Z",marks="";
   s.E.forEach(function(e){
     if(e.t==="mood"||Math.abs(e.v)<CFG().hl)return;var di=dayOf(e.ts)-s.startDay;if(di<0)return;var ix=Math.min(n-1,Math.round(di/s.step));
-    marks+='<circle cx="'+X(ix).toFixed(1)+'" cy="'+Y(vals[ix]).toFixed(1)+'" r="4.5" style="fill:var(--bg);stroke:'+(e.v<0?"var(--down)":"var(--up)")+'" stroke-width="2"/>';
+    marks+='<circle cx="'+X(ix).toFixed(1)+'" cy="'+Y(line[ix]).toFixed(1)+'" r="4.5" style="fill:var(--bg);stroke:'+(e.v<0?"var(--down)":"var(--up)")+'" stroke-width="2"/>';
   });
   var ex=X(n-1),ey=Y(vals[n-1]);
   box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none">'+
@@ -783,7 +807,7 @@ function renderChart(){
     '<line id="cl" y1="0" y2="'+H+'" stroke-opacity=".5" stroke-width="1" style="display:none;stroke:var(--tx)"/>'+
     '<circle id="cd" r="5" stroke-width="2" style="display:none;fill:var(--up);stroke:var(--bg)"/>'+
     '<circle id="ed" cx="'+(ex-4).toFixed(1)+'" cy="'+ey.toFixed(1)+'" r="4.5" style="fill:var(--up)"/></svg>';
-  cur={s:s,X:X,Y:Y,n:n};
+  cur={s:s,X:X,Y:Y,n:n,line:line};
   setHead(vals[n-1],vals[0],rangeLabel());
 }
 function scrub(ev){
@@ -791,7 +815,7 @@ function scrub(ev){
   var box=$("#chart"),r=box.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,ev.clientX-r.left));
   var i=cur.n>1?Math.round(x/r.width*(cur.n-1)):0,v=cur.s.vals[i];
   var cl=$("#cl"),cd=$("#cd"),ed=$("#ed"),px=cur.X(i);
-  if(cl){cl.setAttribute("x1",px);cl.setAttribute("x2",px);cl.style.display="";cd.setAttribute("cx",px);cd.setAttribute("cy",cur.Y(v));cd.style.display="";ed.style.display="none"}
+  if(cl){cl.setAttribute("x1",px);cl.setAttribute("x2",px);cl.style.display="";cd.setAttribute("cx",px);cd.setAttribute("cy",cur.Y(cur.line[i]));cd.style.display="";ed.style.display="none"}
   var d0=cur.s.days[i],d1=i<cur.n-1?cur.s.days[i+1]:d0+1;
   var hit=cur.s.E.filter(function(e){var dd=dayOf(e.ts);return e.t!=="mood"&&dd>=d0&&dd<d1}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)});
   setHead(v,cur.s.vals[0],fdate(d0*DAY+DAY/2)+(hit.length?" · "+hit[0].title.slice(0,28):""));
@@ -809,7 +833,7 @@ function endScrub(){
 /* ---------- Zusammensetzung, Trend, Bereiche, Highlights ---------- */
 function spark(points,w,h){
   var mn=Math.min.apply(null,points),mx=Math.max.apply(null,points);if(mx===mn){mx=mn+1}
-  var d="";points.forEach(function(v,i){d+=(i?"L":"M")+(i/(points.length-1)*w).toFixed(1)+" "+(h-2-(v-mn)/(mx-mn)*(h-4)).toFixed(1)});
+  var d=curvePath(smooth(points,1).map(function(v,i){return[i/(points.length-1)*w,h-2-(v-mn)/(mx-mn)*(h-4)]}));
   return'<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" style="stroke:var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 function renderComp(){
@@ -852,7 +876,7 @@ function renderMood(E){
   var M=E.filter(function(e){return e.t==="mood"});
   if(!M.length){box.appendChild(el("p","empty","Noch keine Gefühle festgehalten. Unter „Einzahlen“ findest du den Reiter „Gefühl“."));return}
   var endDay=dayOf(NOW),days={},cnt={},pos=0,neg=0,n30=0;
-  M.forEach(function(e){var d=dayOf(e.ts);if(endDay-d>29||d>endDay)return;var vv=emoVal(e.emo);(days[d]=days[d]||[]).push(vv);n30++;cnt[e.emo]=(cnt[e.emo]||0)+1;if(vv>0)pos++;else if(vv<0)neg++});
+  M.forEach(function(e){var d=dayOf(e.ts);if(endDay-d>29||d>endDay)return;var vv=moodVal(e);(days[d]=days[d]||[]).push(vv);n30++;e.emos.forEach(function(n){cnt[n]=(cnt[n]||0)+1});if(vv>0)pos++;else if(vv<0)neg++});
   var strip=el("div","mstrip");strip.setAttribute("role","img");strip.setAttribute("aria-label","Stimmung der letzten 30 Tage");
   for(var i=29;i>=0;i--){var d=endDay-i,c=el("i"),a=days[d];
     if(a){var avg=a.reduce(function(x,y){return x+y},0)/a.length;c.className=avg>.3?"p":(avg<-.3?"n":"m")}
@@ -938,7 +962,7 @@ function aggregate(m){
   var E=allEntries(),A={},keys=periodList(m);
   keys.forEach(function(k){A[k]={k:k,dep:0,out:0,gift:0,n:0,pos:0,neg:0,tr:{},cn:{},best:null,worst:null}});
   E.forEach(function(e){var a=A[pkey(e.ts,m)];if(!a)return;a.n++;
-    if(e.t==="mood"){var vv=emoVal(e.emo);if(vv>0)a.pos++;else if(vv<0)a.neg++;return}
+    if(e.t==="mood"){var vv=moodVal(e);if(vv>0)a.pos++;else if(vv<0)a.neg++;return}
     if(e.v>0){a.dep+=e.v;if(e.kind==="gift")a.gift+=e.v;a.cn[e.cat]=(a.cn[e.cat]||0)+1}else a.out-=e.v;
     if(e.trait)a.tr[e.trait]=(a.tr[e.trait]||0)+e.v;
     if(e.v>0&&(!a.best||e.v>a.best.v))a.best=e;if(e.v<0&&(!a.worst||e.v<a.worst.v))a.worst=e;});
@@ -1067,7 +1091,7 @@ function txRow(e,withDel){
   var r=el("div","tx");
   r.appendChild(iconNode(e.kind==="gift"?"kompliment":(e.t==="out"?"out":(e.t==="mood"?"gefuehl":e.cat))));
   var t=el("div","t");
-  t.appendChild(el("b",null,e.kind==="gift"?"Von "+(e.from||"einem Freund"):(e.t==="mood"?e.emo+(e.title?": "+e.title:""):e.title)));
+  t.appendChild(el("b",null,e.kind==="gift"?"Von "+(e.from||"einem Freund"):(e.t==="mood"?e.emos.join(", ")+(e.title?": "+e.title:""):e.title)));
   var sub=e.kind==="gift"?"Kompliment":(e.t==="mood"?"Gefühl · Intensität "+e.lv+" von 5":(e.t==="out"?"Rückschlag · "+CL(e.cat):CL(e.cat)));
   t.appendChild(el("span",null,sub+(e.trait?" · "+e.trait:"")+" · "+fdate(e.ts)));
   if(e.kind==="gift")t.appendChild(el("p",null,"„"+e.title+"“"));else if(e.note)t.appendChild(el("p",null,e.note));
@@ -1079,7 +1103,10 @@ function txRow(e,withDel){
 }
 function renderLog(){
   var fb=$("#logFilter");fb.textContent="";
+  var hasGift=allEntries().some(function(e){return e.kind==="gift"});
+  if(!hasGift&&(logFilter==="gift"||logFilter==="own"))logFilter="alle";
   [["alle","Alle"],["own","Von mir"],["gift","Von Freunden"],["out","Rückschläge"],["mood","Gefühle"]].forEach(function(f){
+    if(!hasGift&&(f[0]==="own"||f[0]==="gift"))return;
     var b=el("button","chip",f[1]);b.type="button";b.setAttribute("aria-pressed",String(logFilter===f[0]));
     b.addEventListener("click",function(){logFilter=f[0];renderLog()});fb.appendChild(b)});
   var E=allEntries().filter(function(e){return logFilter==="alle"||(logFilter==="own"&&e.kind==="own")||(logFilter==="gift"&&e.kind==="gift")||(logFilter==="out"&&e.t==="out")||(logFilter==="mood"&&e.t==="mood")}).reverse();
@@ -1114,24 +1141,34 @@ function syncForms(){
   if(!renderOwnForm.done||(own.trait&&TN().indexOf(own.trait)<0))renderOwnForm();else syncOut();
 }
 /* ---------- Speichern ---------- */
-function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},2800)}
+/* Eine Warnung bleibt länger stehen und wird nicht von einer Erfolgsmeldung überschrieben. */
+function toast(msg,warn){
+  if(toast.warn&&!warn)return;
+  var t=$("#toast");t.textContent=msg;t.classList.add("on");toast.warn=!!warn;clearTimeout(toast.t);
+  toast.t=setTimeout(function(){t.classList.remove("on");toast.warn=false},warn?7000:2800);
+}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function lsSet(){try{localStorage.setItem("ich-etf-allgemein",JSON.stringify({profile:profile,own:ownMap,gifts:giftMap}))}catch(e){}}
+var NOSAVE="Nicht gespeichert! Der Speicher ist voll oder gesperrt. Mach in den Einstellungen eine Sicherung.";
+function lsSet(){
+  try{localStorage.setItem("ich-etf-allgemein",JSON.stringify({profile:profile,own:ownMap,gifts:giftMap}));toast.warn=false;return true}
+  catch(e){toast(NOSAVE,true);return false}
+}
 function lsGet(){try{return JSON.parse(localStorage.getItem("ich-etf-allgemein")||"{}")}catch(e){return{}}}
 var NOPERM="Speichern nicht erlaubt. Du brauchst die Berechtigung „Mitwirken“ für diese Seite.";
 function persistProfile(){
   if(mode==="db"){return db.doc(base()+"/profile").set(profile).then(function(){return true},function(){toast(NOPERM);return false})}
-  lsSet();return Promise.resolve(true);
+  return Promise.resolve(lsSet());
 }
 function saveOwn(data){
   if(demo){toast("In der Demo wird nichts gespeichert. Lege zuerst deinen ETF an.");return Promise.resolve(false)}
   var id=newId();ownMap[id]=data;renderAll();
   if(mode==="db")return db.doc(base()+"/lists/entries/"+id).set(data).then(function(){return true},function(){delete ownMap[id];renderAll();toast(NOPERM);return false});
-  lsSet();return Promise.resolve(true);
+  if(lsSet())return Promise.resolve(true);
+  delete ownMap[id];renderAll();return Promise.resolve(false);
 }
 function removeEntry(e){
   pendingDel=null;
-  if(e.kind==="gift"){delete giftMap[e.id];if(db)db.doc("gifts/"+e.id).delete().then(function(){},function(){toast("Entfernen nicht erlaubt.")})}
+  if(e.kind==="gift"){delete giftMap[e.id];if(db)db.doc("gifts/"+e.id).delete().then(function(){},function(){toast("Entfernen nicht erlaubt.")});else lsSet()}
   else{delete ownMap[e.id];if(mode==="db")db.doc(base()+"/lists/entries/"+e.id).delete().then(function(){},function(){toast("Entfernen nicht erlaubt.")});else lsSet()}
   renderAll();
 }
@@ -1142,7 +1179,7 @@ function chipGroup(box,items,labelFn,sel,onPick){
   items.forEach(function(it){var b=el("button","chip",labelFn(it));b.type="button";b.setAttribute("aria-pressed",String(sel()===it));
     b.addEventListener("click",function(){onPick(it);chipGroup(box,items,labelFn,sel,onPick)});box.appendChild(b)});
 }
-var own={kind:"dep",cat:"selfcare",trait:"Gelassenheit",emo:""},gift={trait:"Wärme"};
+var own={kind:"dep",cat:"selfcare",trait:"Gelassenheit",emos:[]},gift={trait:"Wärme"};
 var KIND_LB={dep:"Einzahlung",out:"Rückschlag",mood:"Gefühl"};
 function curCat(){return CFG().cats.filter(function(x){return x.id===own.cat})[0]}
 function renderIdeas(){
@@ -1172,6 +1209,13 @@ function emoChip(label,on,color,small,fn){
   if(color){var d=el("span");d.style.cssText="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:"+color;b.appendChild(d)}
   b.appendChild(document.createTextNode(label));b.addEventListener("click",fn);return b;
 }
+function toggleEmo(w){
+  var i=own.emos.indexOf(w);
+  if(i>=0)own.emos.splice(i,1);
+  else if(own.emos.length>=MAX_EMO){toast("Du kannst bis zu "+MAX_EMO+" Gefühle wählen.");return}
+  else own.emos.push(w);
+  renderEmoPick();
+}
 function renderEmoPick(){
   var gr=$("#emoGroups");if(!gr)return;gr.textContent="";
   var em=CFG().emos||defEmos();
@@ -1179,9 +1223,9 @@ function renderEmoPick(){
     var list=em[g[0]]||[];if(!list.length)return;
     gr.appendChild(el("p","hint",g[0])).style.margin="12px 0 8px";
     var row=el("div","chips");
-    list.forEach(function(w,i){row.appendChild(emoChip(w,own.emo===w,moodColor(g[1],i,list.length),true,function(){own.emo=(own.emo===w)?"":w;renderEmoPick()}))});
+    list.forEach(function(w,i){row.appendChild(emoChip(w,own.emos.indexOf(w)>=0,moodColor(g[1],i,list.length),true,function(){toggleEmo(w)}))});
     gr.appendChild(row)});
-  $("#emoSel").textContent=own.emo?("Gewählt: "+own.emo):"Tippe auf das Wort, das am besten passt. Eigene Gefühle fügst du in den Einstellungen hinzu.";
+  $("#emoSel").textContent=own.emos.length?("Gewählt ("+own.emos.length+" von "+MAX_EMO+"): "+own.emos.join(", ")):"Wähle bis zu "+MAX_EMO+" Wörter, die am besten passen. Eigene Gefühle fügst du in den Einstellungen hinzu.";
 }
 function renderOwnForm(){
   var ids=CFG().cats.map(function(x){return x.id});
@@ -1204,9 +1248,9 @@ $("#fStart").addEventListener("submit",function(ev){
   if(!b||b>NOW||b<fromIso("1900-01-01")){toast("Gib dein Geburtsdatum ein.");$("#stBirth").focus();return}
   profile={name:name,birth:b,code:makeCode(),cfg:defCfg(),bio:"",pub:false};
   var btn=$("#stGo");btn.disabled=true;
-  persistProfile().then(function(ok){btn.disabled=false;if(!ok){profile=null;return}toast("Dein ETF wurde aufgelegt.");range=0;renderAll();go("uebersicht")});
+  persistProfile().then(function(ok){btn.disabled=false;if(!ok){profile=null;return}toast("Dein ETF wurde aufgelegt.");range=RANGE0;renderRanges();renderAll();go("uebersicht")});
 });
-$("#stDemo").addEventListener("click",function(){demo=true;range=0;renderRanges();renderAll();go("uebersicht")});
+$("#stDemo").addEventListener("click",function(){demo=true;range=RANGE0;renderRanges();renderAll();go("uebersicht")});
 $("#stGift").addEventListener("click",function(){giftTarget=null;go("geschenk")});
 $("#toGift").addEventListener("click",function(){giftTarget=null;go("geschenk")});
 $("#giftBack").addEventListener("click",function(){go(P()?"freunde":"start")});
@@ -1367,18 +1411,18 @@ $("#traitReset").addEventListener("click",function(){
 $("#fOwn").addEventListener("submit",function(ev){
   ev.preventDefault();
   var k=own.kind,title=$("#ownTitle").value.trim();
-  if(k==="mood"){if(!own.emo){toast("Wähle ein Gefühl.");return}}
+  if(k==="mood"){if(!own.emos.length){toast("Wähle mindestens ein Gefühl.");return}}
   else if(!title){toast("Schreib kurz, was es war.");$("#ownTitle").focus();return}
   var ts=fromIso($("#ownDate").value||iso(NOW));if(!(ts>0)||ts>NOW)ts=NOW;
   if(profile&&ts<profile.birth)ts=profile.birth;
   var pts=Number($("#ownPts").value),btn=$("#ownGo"),note=$("#ownNote").value.trim(),data;
-  if(k==="mood")data={kind:"own",t:"mood",emo:own.emo,lv:Number($("#ownLv").value),title:title,note:note,ts:ts,pts:0};
+  if(k==="mood")data={kind:"own",t:"mood",emos:own.emos.slice(),lv:Number($("#ownLv").value),title:title,note:note,ts:ts,pts:0};
   else data={kind:"own",t:k,cat:own.cat,title:title,note:note,trait:own.trait,pts:pts,ts:ts};
   btn.disabled=true;
   saveOwn(data).then(function(ok){
     btn.disabled=false;if(!ok)return;
-    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);own.emo="";renderEmoPick();
-    toast(k==="mood"?"Gefühl festgehalten":(k==="out"?"Festgehalten: −"+pts+" "+U():"Eingezahlt: +"+pts+" "+U()+" in "+CL(own.cat)));go("uebersicht");
+    $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);own.emos=[];renderEmoPick();
+    toast(k==="mood"?(data.emos.length>1?"Gefühle":"Gefühl")+" festgehalten":(k==="out"?"Festgehalten: −"+pts+" "+U():"Eingezahlt: +"+pts+" "+U()+" in "+CL(own.cat)));go("uebersicht");
   });
 });
 $("#fGift").addEventListener("submit",function(ev){
@@ -1412,6 +1456,7 @@ $("#copyCode").addEventListener("click",function(){
 var MAIN=["uebersicht","einzahlen","verlauf","freunde"],NEEDP=MAIN.concat(["einstellungen","informationen","eigenschaften","ereignisse"]),VIEWS=NEEDP.concat(["start","geschenk","laden"]);
 function go(v){
   if(VIEWS.indexOf(v)<0)v="uebersicht";
+  if(mode==="lokal"&&(v==="freunde"||v==="geschenk"))v="uebersicht"; /* Freunde-Funktion braucht die Datenbank */
   if(mode==="laden"){v="laden"}
   else if(NEEDP.indexOf(v)>=0&&!(profile||demo))v="start";
   else if(v==="laden")v=(profile||demo)?"uebersicht":"start";
@@ -1426,14 +1471,35 @@ document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener
 window.addEventListener("hashchange",function(){go(location.hash.slice(1))});
 var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(tab==="uebersicht")renderChart()},150)});
 
+/* ---------- Datum aktuell halten ---------- */
+function setMaxDates(){["#ownDate","#gDate","#stBirth"].forEach(function(q){$(q).max=iso(NOW)})}
+function refreshNow(){
+  var a=iso(NOW),ad=dayOf(NOW);NOW=Date.now();var b=iso(NOW);
+  if(!booted||(a===b&&ad===dayOf(NOW)))return;
+  setMaxDates();
+  /* Wer gerade etwas schreibt, behält sein Datum. */
+  if($("#ownDate").value===a&&!$("#ownTitle").value&&!$("#ownNote").value)$("#ownDate").value=b;
+  if($("#gDate").value===a&&!$("#gText").value)$("#gDate").value=b;
+  renderAll();
+}
+var hiddenAt=0;
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){hiddenAt=Date.now();return}
+  refreshNow();
+  /* Nach längerer Pause gilt es als neues Öffnen: wieder die Monatsansicht. */
+  if(booted&&hiddenAt&&Date.now()-hiddenAt>5*6e4&&range!==RANGE0){range=RANGE0;renderRanges();renderChart()}
+});
+window.addEventListener("focus",refreshNow);
+setInterval(refreshNow,6e4);
+
 /* ---------- Start ---------- */
 function setSync(m){var s=$("#sync");s.textContent=m==="db"?"Privat gespeichert":(m==="lokal"?"Auf diesem Gerät":"Lädt");s.className="pill"+(m==="db"?" live":"")}
 function boot(){
   if(booted)return;booted=true;
   renderOwnForm();renderRanges();
   chipGroup($("#gTraits"),GIFT_TRAITS,function(t){return t},function(){return gift.trait},function(t){gift.trait=t});
-  $("#ownDate").value=iso(NOW);$("#ownDate").max=iso(NOW);$("#gDate").value=iso(NOW);$("#gDate").max=iso(NOW);
-  [["#ownDateChips","#ownDate"],["#gDateChips","#gDate"]].forEach(function(x){[["Heute",0],["Gestern",1],["Vor einer Woche",7]].forEach(function(d){var b=el("button","chip sm",d[0]);b.type="button";b.addEventListener("click",function(){$(x[1]).value=iso(NOW-d[1]*DAY)});$(x[0]).appendChild(b)})});$("#stBirth").max=iso(NOW);
+  $("#ownDate").value=iso(NOW);$("#gDate").value=iso(NOW);setMaxDates();
+  [["#ownDateChips","#ownDate"],["#gDateChips","#gDate"]].forEach(function(x){[["Heute",0],["Gestern",1],["Vor einer Woche",7]].forEach(function(d){var b=el("button","chip sm",d[0]);b.type="button";b.addEventListener("click",function(){$(x[1]).value=iso(NOW-d[1]*DAY)});$(x[0]).appendChild(b)})});
   var h=location.hash.slice(1);
   renderAll();
   go(h==="geschenk"?"geschenk":(profile?(NEEDP.indexOf(h)>=0?h:"uebersicht"):"start"));
@@ -1501,7 +1567,12 @@ function applyImport(n){
     return true;
   }
   function merge(){profile=n.profile;Object.keys(n.own).forEach(function(id){ownMap[id]=n.own[id]});Object.keys(n.gifts).forEach(function(id){giftMap[id]=n.gifts[id]})}
-  if(mode!=="db"){merge();lsSet();return Promise.resolve(done(0))}
+  if(mode!=="db"){
+    var old=[profile,ownMap,giftMap];
+    ownMap=Object.assign({},ownMap);giftMap=Object.assign({},giftMap);merge();
+    if(lsSet())return Promise.resolve(done(0));
+    profile=old[0];ownMap=old[1];giftMap=old[2];renderAll();go(tab);return Promise.resolve(false);
+  }
   return db.doc(base()+"/profile").set(n.profile).then(function(){
     merge();
     var jobs=[];
