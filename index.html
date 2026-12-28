@@ -424,7 +424,8 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
 
 <!-- EINZAHLEN -->
 <section class="view" id="v-einzahlen" aria-label="Einzahlen">
-  <h1>Einzahlen</h1>
+  <button class="back" type="button" id="editBack" hidden>‹ Abbrechen</button>
+  <h1 id="ownH">Einzahlen</h1>
   <p class="sub" id="ownLead"></p>
   <div class="chips" id="ownKinds"></div>
   <form id="fOwn" novalidate>
@@ -453,6 +454,10 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
 .ic{width:42px;height:42px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:0 0 auto}
 .ic svg{width:20px;height:20px;fill:none;stroke:var(--tx);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tx .t{flex:1;min-width:0}
+.tx .t[role=button]{cursor:pointer}
+#entTitle{overflow-wrap:anywhere}
+.entNote{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:18px 0}
+.entNote:empty{display:none}
 .tx .t b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
 .tx .t span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
 .tx .t p{font-size:13.5px;color:var(--tx2);margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
@@ -461,9 +466,20 @@ h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:34px 0 4px}
 </style>
 <section class="view" id="v-verlauf" aria-label="Verlauf">
   <h1>Verlauf</h1>
-  <p class="sub">Alles, was du bisher festgehalten hast.</p>
+  <p class="sub">Alles, was du bisher festgehalten hast. Tippe auf einen Eintrag, um ihn anzusehen oder zu bearbeiten.</p>
   <div class="fl" id="logFilter"></div>
   <div id="log"></div>
+</section>
+
+<!-- EINTRAG -->
+<section class="view" id="v-eintrag" aria-label="Eintrag">
+  <button class="back" type="button" id="entBack">‹ Verlauf</button>
+  <h1 id="entTitle"></h1>
+  <div id="entRows"></div>
+  <p class="entNote" id="entNote"></p>
+  <p class="hint" id="entHint"></p>
+  <button class="cta" type="button" id="entEdit">Bearbeiten</button>
+  <button class="cta2" type="button" id="entDel">Löschen</button>
 </section>
 
 <!-- FREUNDE -->
@@ -1101,6 +1117,11 @@ function txRow(e,withDel){
   var sub=e.kind==="gift"?"Kompliment":(e.t==="mood"?"Gefühl · Intensität "+e.lv+" von 5":(e.t==="out"?"Rückschlag · "+CL(e.cat):CL(e.cat)));
   t.appendChild(el("span",null,sub+(e.trait?" · "+e.trait:"")+" · "+fdate(e.ts)));
   if(e.kind==="gift")t.appendChild(el("p",null,"„"+e.title+"“"));else if(e.note)t.appendChild(el("p",null,e.note));
+  if(withDel){
+    t.setAttribute("role","button");t.tabIndex=0;
+    t.addEventListener("click",function(){openEntry(e.id)});
+    t.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openEntry(e.id)}});
+  }
   r.appendChild(t);
   var rt=el("div","r"+(e.v<0?" neg":""),e.t==="mood"?"":(e.v<0?"−":"+")+Math.abs(e.v)+" "+U());
   if(withDel&&!demo){var b=el("button","del",pendingDel===e.id?"Wirklich?":"Entfernen");b.type="button";
@@ -1122,6 +1143,47 @@ function renderLog(){
   E.forEach(function(e){var m=new Date(e.ts).toLocaleDateString("de-AT",{month:"long",year:"numeric"});
     if(m!==last){box.appendChild(el("div","mh",m));last=m}box.appendChild(txRow(e,true))});
 }
+/* ---------- Einzelner Eintrag: ansehen, bearbeiten, löschen ---------- */
+var viewId=null,editId=null,draft=null,logY=0,askEnt=false;
+function entryOf(id){return allEntries().filter(function(e){return e.id===id})[0]}
+function openEntry(id){logY=window.scrollY;viewId=id;go("eintrag")}
+function backToLog(){go("verlauf");window.scrollTo(0,logY)}
+function renderEntry(){
+  var e=entryOf(viewId);if(!e){backToLog();return}
+  var gift=e.kind==="gift",mood=e.t==="mood",box=$("#entRows");box.textContent="";
+  $("#entTitle").textContent=gift?"Von "+(e.from||"einem Freund"):(e.title||e.emos.join(", ")||"Gefühl");
+  function row(k,v){if(v)box.appendChild(kvRow(k,v))}
+  row("Art",gift?"Kompliment":KIND_LB[e.t]);
+  if(mood){row(e.emos.length>1?"Gefühle":"Gefühl",e.emos.join(", "));row("Intensität",e.lv+" von 5")}
+  else{if(!gift)row("Bereich",CL(e.cat));row("Stärke",(e.v<0?"−":"+")+Math.abs(e.v)+" "+U());row("Eigenschaft",e.trait)}
+  row("Datum",fdate(e.ts));
+  $("#entNote").textContent=gift?"„"+e.title+"“":e.note;
+  $("#entHint").textContent=demo?"In der Demo kannst du Einträge nur ansehen.":(gift?"Komplimente kannst du ansehen und löschen, aber nicht ändern.":"");
+  $("#entEdit").hidden=demo||gift;$("#entDel").hidden=demo;
+  $("#entDel").textContent=askEnt?"Wirklich löschen?":"Löschen";
+}
+function formGet(){return{own:Object.assign({},own,{emos:own.emos.slice()}),title:$("#ownTitle").value,note:$("#ownNote").value,date:$("#ownDate").value,pts:$("#ownPts").value,lv:$("#ownLv").value}}
+function formSet(f){
+  own=f.own;$("#ownTitle").value=f.title;$("#ownNote").value=f.note;$("#ownDate").value=f.date;
+  $("#ownPts").max=ptsMax();$("#ownPts").value=f.pts;$("#ownLv").value=f.lv;
+}
+/* Ältere Einträge dürfen stärker sein als die heutige Höchststärke. */
+function ptsMax(){var e=editId&&entryOf(editId);return Math.max(CFG().max,e?e.pts:0)}
+function startEdit(e){
+  draft=formGet();editId=e.id;
+  formSet({own:{kind:e.t,cat:e.t==="mood"?draft.own.cat:e.cat,trait:e.t==="mood"?"":e.trait,emos:e.emos.slice()},title:e.title,note:e.note,date:iso(e.ts),pts:e.pts||4,lv:e.lv||3});
+  go("einzahlen");
+}
+/* Stellt wieder her, was vor dem Bearbeiten im Formular stand. */
+function endEdit(){if(!editId)return;editId=null;formSet(draft);draft=null;renderOwnForm()}
+$("#entBack").addEventListener("click",backToLog);
+$("#entEdit").addEventListener("click",function(){var e=entryOf(viewId);if(e&&e.kind==="own"&&!demo)startEdit(e)});
+$("#editBack").addEventListener("click",function(){go("eintrag")});
+$("#entDel").addEventListener("click",function(){
+  var e=entryOf(viewId);if(!e||demo)return;
+  if(!askEnt){askEnt=true;renderEntry();setTimeout(function(){if(askEnt){askEnt=false;if(tab==="eintrag")renderEntry()}},4000);return}
+  askEnt=false;backToLog();removeEntry(e);toast("Eintrag gelöscht");
+});
 function renderWall(){
   var box=$("#wall");box.textContent="";
   var p=P();$("#myCode").textContent=p?p.code:"······";$("#myIsin").textContent=p?isinOf(p.code):"············";
@@ -1132,7 +1194,7 @@ function renderWall(){
 function renderAll(){
   if(!P())return;
   renderHead();renderChart();renderComp();renderLog();renderWall();renderInfoPrev();renderStrPrev();renderStats();renderEvPrev();renderFinPrev();renderDir();
-  if(tab==="informationen")renderInfo();if(tab==="ereignisse")renderEvents();
+  if(tab==="informationen")renderInfo();if(tab==="ereignisse")renderEvents();if(tab==="eintrag")renderEntry();
   var p=P();
   if(document.activeElement!==$("#nameIn"))$("#nameIn").value=p.name;
   if(document.activeElement!==$("#isinIn"))$("#isinIn").value=p.isin?isinOf(p.code):"";
@@ -1143,7 +1205,7 @@ function renderAll(){
 }
 function syncForms(){
   var r=$("#ownPts"),c=CFG();
-  r.max=c.max;if(Number(r.value)>c.max)r.value=c.max;
+  r.max=ptsMax();
   if(!renderOwnForm.done||(own.trait&&TN().indexOf(own.trait)<0))renderOwnForm();else syncOut();
 }
 /* ---------- Speichern ---------- */
@@ -1165,12 +1227,13 @@ function persistProfile(){
   if(mode==="db"){return db.doc(base()+"/profile").set(profile).then(function(){return true},function(){toast(NOPERM);return false})}
   return Promise.resolve(lsSet());
 }
-function saveOwn(data){
+function saveOwn(data,editing){
   if(demo){toast("In der Demo wird nichts gespeichert. Lege zuerst deinen ETF an.");return Promise.resolve(false)}
-  var id=newId();ownMap[id]=data;renderAll();
-  if(mode==="db")return db.doc(base()+"/lists/entries/"+id).set(data).then(function(){return true},function(){delete ownMap[id];renderAll();toast(NOPERM);return false});
+  var id=editing||newId(),old=ownMap[id];ownMap[id]=data;renderAll();
+  function undo(){if(old)ownMap[id]=old;else delete ownMap[id];renderAll()}
+  if(mode==="db")return db.doc(base()+"/lists/entries/"+id).set(data).then(function(){return true},function(){undo();toast(NOPERM);return false});
   if(lsSet())return Promise.resolve(true);
-  delete ownMap[id];renderAll();return Promise.resolve(false);
+  undo();return Promise.resolve(false);
 }
 function removeEntry(e){
   pendingDel=null;
@@ -1208,6 +1271,8 @@ function applyKind(){
   $("#ownTitle").placeholder=mood?"z. B. Viel auf einmal":(k==="out"?"z. B. Streit gehabt":"z. B. Spaziergang im ersten Schnee");
   $("#ownGo").textContent=k==="out"?"Rückschlag festhalten":(mood?"Gefühl festhalten":"Einzahlen");
   $("#ownLead").textContent=mood?"Halte fest, wie du dich fühlst, auch wenn es schwer ist. Das ändert den Kurs nicht.":(k==="out"?"Auch Negatives gehört dazu. Ein Rückschlag senkt den Kurs und die gewählte Eigenschaft.":"Jeder gute Moment erhöht den Kurs. Wähle den Bereich, beschreibe ihn und gib ihm eine Stärke.");
+  $("#ownH").textContent=editId?"Eintrag bearbeiten":"Einzahlen";$("#editBack").hidden=!editId;
+  if(editId){$("#ownGo").textContent="Änderungen speichern";$("#ownLead").textContent="Ändere, was nicht mehr passt. Kurs und Statistiken passen sich nach dem Speichern an."}
   syncOut();renderIdeas();
 }
 function emoChip(label,on,color,small,fn){
@@ -1231,10 +1296,17 @@ function renderEmoPick(){
     var row=el("div","chips");
     list.forEach(function(w,i){row.appendChild(emoChip(w,own.emos.indexOf(w)>=0,moodColor(g[1],i,list.length),true,function(){toggleEmo(w)}))});
     gr.appendChild(row)});
+  var known=[];EMO_MOOD.forEach(function(g){known=known.concat(em[g[0]]||[])});
+  var gone=own.emos.filter(function(w){return known.indexOf(w)<0});
+  if(gone.length){
+    gr.appendChild(el("p","hint","Nicht mehr in deiner Liste")).style.margin="12px 0 8px";
+    var gone2=el("div","chips");gone.forEach(function(w){gone2.appendChild(emoChip(w,true,"",true,function(){toggleEmo(w)}))});gr.appendChild(gone2);
+  }
   $("#emoSel").textContent=own.emos.length?("Gewählt ("+own.emos.length+" von "+MAX_EMO+"): "+own.emos.join(", ")):"Wähle bis zu "+MAX_EMO+" Wörter, die am besten passen. Eigene Gefühle fügst du in den Einstellungen hinzu.";
 }
 function renderOwnForm(){
-  var ids=CFG().cats.map(function(x){return x.id});
+  var ids=CFG().cats.map(function(x){return x.id}),orig=editId&&entryOf(editId);
+  if(orig&&orig.t!=="mood"&&ids.indexOf(orig.cat)<0)ids.push(orig.cat); /* gelöschter Bereich bleibt beim Bearbeiten wählbar */
   if(ids.indexOf(own.cat)<0)own.cat=ids[0]||"";
   if(own.trait&&TN().indexOf(own.trait)<0)own.trait="";
   chipGroup($("#ownKinds"),["dep","out","mood"],function(k){return KIND_LB[k]},function(){return own.kind},function(k){own.kind=k;applyKind()});
@@ -1421,12 +1493,15 @@ $("#fOwn").addEventListener("submit",function(ev){
   else if(!title){toast("Schreib kurz, was es war.");$("#ownTitle").focus();return}
   var ts=fromIso($("#ownDate").value||iso(NOW));if(!(ts>0)||ts>NOW)ts=NOW;
   if(profile&&ts<profile.birth)ts=profile.birth;
+  var ed=editId,before=ed&&entryOf(ed);
+  if(before&&$("#ownDate").value===iso(before.ts))ts=before.ts; /* Datum unverändert: Reihenfolge bleibt */
   var pts=Number($("#ownPts").value),btn=$("#ownGo"),note=$("#ownNote").value.trim(),data;
   if(k==="mood")data={kind:"own",t:"mood",emos:own.emos.slice(),lv:Number($("#ownLv").value),title:title,note:note,ts:ts,pts:0};
   else data={kind:"own",t:k,cat:own.cat,title:title,note:note,trait:own.trait,pts:pts,ts:ts};
   btn.disabled=true;
-  saveOwn(data).then(function(ok){
+  saveOwn(data,ed).then(function(ok){
     btn.disabled=false;if(!ok)return;
+    if(ed){if(editId===ed)go("eintrag");toast("Änderungen gespeichert");return}
     $("#ownTitle").value="";$("#ownNote").value="";$("#ownDate").value=iso(NOW);own.emos=[];renderEmoPick();
     toast(k==="mood"?(data.emos.length>1?"Gefühle":"Gefühl")+" festgehalten":(k==="out"?"Festgehalten: −"+pts+" "+U():"Eingezahlt: +"+pts+" "+U()+" in "+CL(own.cat)));go("uebersicht");
   });
@@ -1459,21 +1534,23 @@ $("#copyCode").addEventListener("click",function(){
 });
 
 /* ---------- Ansichten ---------- */
-var MAIN=["uebersicht","einzahlen","verlauf","freunde"],NEEDP=MAIN.concat(["einstellungen","informationen","eigenschaften","ereignisse"]),VIEWS=NEEDP.concat(["start","geschenk","laden"]);
+var MAIN=["uebersicht","einzahlen","verlauf","freunde"],NEEDP=MAIN.concat(["einstellungen","informationen","eigenschaften","ereignisse","eintrag"]),VIEWS=NEEDP.concat(["start","geschenk","laden"]);
 function go(v){
   if(VIEWS.indexOf(v)<0)v="uebersicht";
   if(mode==="lokal"&&(v==="freunde"||v==="geschenk"))v="uebersicht"; /* Freunde-Funktion braucht die Datenbank */
   if(mode==="laden"){v="laden"}
   else if(NEEDP.indexOf(v)>=0&&!(profile||demo))v="start";
   else if(v==="laden")v=(profile||demo)?"uebersicht":"start";
-  tab=v;
+  if(v==="eintrag"&&!entryOf(viewId))v="verlauf";
+  if(v!=="einzahlen")endEdit();
+  tab=v;askEnt=false;
   VIEWS.forEach(function(n){$("#v-"+n).classList.toggle("on",n===v)});
-  document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.v===v||(v==="geschenk"&&b.dataset.v==="freunde")||((v==="informationen"||v==="ereignisse")&&b.dataset.v==="uebersicht"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  $("#nav").hidden=!(profile||demo);$("#gear").hidden=!(profile||demo);if(v==="einstellungen")renderSettings();if(v==="start")renderOffer();if(v==="einzahlen")renderOwnForm();if(v==="informationen"){renderInfo();$("#bioForm").hidden=true;$("#infoRead").hidden=false}if(v==="eigenschaften")renderStrengths();if(v==="ereignisse")renderEvents();if(v==="geschenk")applyGiftTarget();
+  document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.v===v||(v==="geschenk"&&b.dataset.v==="freunde")||(v==="eintrag"&&b.dataset.v==="verlauf")||((v==="informationen"||v==="ereignisse")&&b.dataset.v==="uebersicht"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  $("#nav").hidden=!(profile||demo);$("#gear").hidden=!(profile||demo);if(v==="einstellungen")renderSettings();if(v==="start")renderOffer();if(v==="einzahlen")renderOwnForm();if(v==="eintrag")renderEntry();if(v==="informationen"){renderInfo();$("#bioForm").hidden=true;$("#infoRead").hidden=false}if(v==="eigenschaften")renderStrengths();if(v==="ereignisse")renderEvents();if(v==="geschenk")applyGiftTarget();
   try{if(v!=="laden"&&location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}
   window.scrollTo(0,0);if(v==="uebersicht")renderChart();
 }
-document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.v)})});
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){endEdit();go(b.dataset.v)})});
 window.addEventListener("hashchange",function(){go(location.hash.slice(1))});
 var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(tab==="uebersicht")renderChart()},150)});
 
@@ -1484,7 +1561,7 @@ function refreshNow(){
   if(!booted||(a===b&&ad===dayOf(NOW)))return;
   setMaxDates();
   /* Wer gerade etwas schreibt, behält sein Datum. */
-  if($("#ownDate").value===a&&!$("#ownTitle").value&&!$("#ownNote").value)$("#ownDate").value=b;
+  if(!editId&&$("#ownDate").value===a&&!$("#ownTitle").value&&!$("#ownNote").value)$("#ownDate").value=b;
   if($("#gDate").value===a&&!$("#gText").value)$("#gDate").value=b;
   renderAll();
 }
